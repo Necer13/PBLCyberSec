@@ -1,0 +1,41 @@
+
+                     __     _
+   ____  __  _______/ /__  (_)
+  / __ \/ / / / ___/ / _ \/ /
+ / / / / /_/ / /__/ /  __/ /
+/_/ /_/\__,_/\___/_/\___/_/   v3.11.1
+
+		projectdiscovery.io
+
+[[34mINF[0m] nuclei-templates are not installed, installing...
+[[34mINF[0m] Successfully installed nuclei-templates at /tmp/nuclei-templates
+[[34mINF[0m] Current nuclei version: v3.11.1 ([92mlatest[0m)
+[[34mINF[0m] Current nuclei-templates version: v10.5.3 ([92mlatest[0m)
+[[34mINF[0m] New templates added in latest release: 260
+[[34mINF[0m] Templates loaded for current scan: 11586
+[[34mINF[0m] Executing 11586 signed templates from projectdiscovery/nuclei-templates
+[[34mINF[0m] Targets loaded for current scan: 1
+[[34mINF[0m] Templates clustered: 2764 (Reduced 2626 Requests)
+[[34mINF[0m] Using Interactsh Server: oast.me
+[[92mswagger-api[0m] [[94mhttp[0m] [[34minfo[0m] http://juice-shop:3000/api-docs/swagger.json [[93mpaths[0m=[93m"/api-docs/swagger.json"[0m]
+[[34mINF[0m] Skipped juice-shop:9780 from target list as found unresponsive permanently: cause="port closed or filtered" address=juice-shop:9780 chain="connection refused; got err while executing http://juice-shop:9780/api/v1/user_assets/nfc"
+[[92maddeventlistener-detect[0m] [[94mhttp[0m] [[34minfo[0m] http://juice-shop:3000
+[[92mowasp-juice-shop-detect[0m] [[94mhttp[0m] [[34minfo[0m] http://juice-shop:3000
+[[92mfingerprinthub-web-fingerprints[0m:[1;92mqm-system[0m] [[94mhttp[0m] [[34minfo[0m] http://juice-shop:3000
+[[92mtech-detect[0m:[1;92mgoogle-font-api[0m] [[94mhttp[0m] [[34minfo[0m] http://juice-shop:3000
+[[92msecurity-txt[0m] [[94mhttp[0m] [[34minfo[0m] http://juice-shop:3000/.well-known/security.txt [[96m"mailto:donotreply@owasp-juice.shop"[0m]
+[[34mINF[0m] Skipped juice-shop:5814 from target list as found unresponsive permanently: Get "https://juice-shop:5814/autopass": cause="port closed or filtered" address=juice-shop:5814 chain="connection refused"
+[[92mprometheus-metrics[0m] [[94mhttp[0m] [[33mmedium[0m] http://juice-shop:3000/metrics
+[[34mINF[0m] Skipped juice-shop:4040 from target list as found unresponsive permanently: cause="port closed or filtered" address=juice-shop:4040 chain="connection refused; got err while executing http://juice-shop:4040/jobs/"
+[[92mrobots-txt-endpoint[0m:[1;92mendpoints[0m] [[94mhttp[0m] [[34minfo[0m] http://juice-shop:3000/robots.txt [[96m"/ftp"[0m]
+[[92mhttp-missing-security-headers[0m:[1;92mx-permitted-cross-domain-policies[0m] [[94mhttp[0m] [[34minfo[0m] http://juice-shop:3000
+[[92mhttp-missing-security-headers[0m:[1;92mreferrer-policy[0m] [[94mhttp[0m] [[34minfo[0m] http://juice-shop:3000
+[[92mhttp-missing-security-headers[0m:[1;92mcross-origin-embedder-policy[0m] [[94mhttp[0m] [[34minfo[0m] http://juice-shop:3000
+[[92mhttp-missing-security-headers[0m:[1;92mcross-origin-opener-policy[0m] [[94mhttp[0m] [[34minfo[0m] http://juice-shop:3000
+[[92mhttp-missing-security-headers[0m:[1;92mcross-origin-resource-policy[0m] [[94mhttp[0m] [[34minfo[0m] http://juice-shop:3000
+[[92mhttp-missing-security-headers[0m:[1;92mstrict-transport-security[0m] [[94mhttp[0m] [[34minfo[0m] http://juice-shop:3000
+[[92mhttp-missing-security-headers[0m:[1;92mcontent-security-policy[0m] [[94mhttp[0m] [[34minfo[0m] http://juice-shop:3000
+[[92mrobots-txt[0m] [[94mhttp[0m] [[34minfo[0m] http://juice-shop:3000/robots.txt
+[[92mx-recruiting-header[0m] [[94mhttp[0m] [[34minfo[0m] http://juice-shop:3000 [[96m"/#/jobs"[0m]
+[[34mINF[0m] Scan completed in 3m. 17 matches found.
+[[34mINF[0m] HTTP connections: 14298 total, 4441 new, 9857 reused (68.9%)
