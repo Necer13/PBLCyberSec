@@ -2,7 +2,7 @@
 
 **Data opracowania:** 03.12.2026  
 **Badany obiekt (Target):** OWASP Juice Shop (`http://juice-shop:3000` / `http://10.89.2.3:3000`)  
-**Analizowany raport surowy:** [nikto_juiceshop_report.html](file:///c:/Studia/magisterskie/pbl/PBLCyberSec/OWASP%20Juice%20Shop/Nikto%20raport/nikto_juiceshop_report.html)  
+**Analizowany raport surowy:** [nikto_juiceshop_report.html](./nikto_juiceshop_report.html)  
 **Narzędzie:** Nikto 2.5.0  
 **Czas skanowania:** 60 sekund (`2026-11-30 12:26:52` – `12:27:52`)  
 **Statystyki skanu:** 7 799 żądań, 2 błędy, **81 zgłoszeń (findings)**
@@ -22,7 +22,7 @@
 
 ## 2. Klasyfikacja wszystkich 81 zgłoszeń z raportu Nikto
 
-Analiza surowego raportu [nikto_juiceshop_report.html](file:///c:/Studia/magisterskie/pbl/PBLCyberSec/OWASP%20Juice%20Shop/Nikto%20raport/nikto_juiceshop_report.html) pozwala podzielić 81 wpisów na następujące grupy:
+Analiza surowego raportu [nikto_juiceshop_report.html](./nikto_juiceshop_report.html) pozwala podzielić 81 wpisów na następujące grupy:
 
 ### A. Prawdziwe znaleziska (True Positives – 9 wpisów)
 
