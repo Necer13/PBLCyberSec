@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html>
+<head>
+ <meta http-equiv="Content-Type" content="text/html;charset=utf-8">
+ <title>Nikto Report</title>
+ <style type="text/css">
+  .dataTable
+  {
+   font-family: tahoma, sans-serif;
+   font-size: 11pt; 
+   font-weight: normal; 
+   color: #000066;
+   background: #EEEEEE;
+   border: thin solid black;
+   width: 95%;
+  }
+  .headerTable
+  {
+   font-family: tahoma, sans-serif;
+   font-size: 15pt; 
+   font-weight: normal; 
+   color: white;
+   background: #000066;
+   border: thin solid black;
+   width: 300px;
+  }
+  .column-head
+  {
+   width: 15em;
+   font-weight:bold;
+   vertical-align: top;
+  }
+  .copyright
+  {
+   font-family: tahoma, sans-serif;
+   font-size: 10pt;
+   font-weight: normal;
+   font-style: italic;
+   color: black;
+  }
+  body
+  {
+   background: white;
+  }
+ </style>
+</head>
+<body>
+<div>
+<a name="0"></a>
+<table class="headerTable">
+ <tr>
+   <td>127.0.0.1 / 127.0.0.1 port 4280</td>
+ </tr>
+</table>
+<table class="dataTable">
+ <tr>
+   <td class="column-head">Target IP</td>
+   <td>127.0.0.1</td>
+ </tr>
+ <tr>
+   <td class="column-head">Target hostname</td>
+   <td>127.0.0.1</td>
+ </tr>
+  <tr>
+   <td class="column-head">Target Port</td>
+   <td>4280</td>
+ </tr>
+  <tr>
+   <td class="column-head">HTTP Server</td>
+   <td></td>
+ </tr>
+ <tr>
+   <td class="column-head">Site Link (Name)</td>
+   <td><a href="http://127.0.0.1:4280/">http://127.0.0.1:4280/</a></td>
+ </tr>
+ <tr>
+   <td class="column-head">Site Link (IP)</td>
+   <td><a href="http://127.0.0.1:4280/">http://127.0.0.1:4280/</a></td>
+ </tr>
+ </table>
+</div>
+<p></p>
+
+<table class="dataTable">
+  <tr>
+    <td class="column-head">URI</td>
+    <td>/</td>
+  </tr>
+  <tr>
+    <td class="column-head">HTTP Method</td>
+    <td>GET</td>
+  </tr>
+  <tr>
+    <td class="column-head">Description</td>
+    <td>/: Retrieved x-powered-by header: PHP/8.6.0.</td>
+  </tr>
+  <tr>
+    <td class="column-head">Test Links</td>
+    <td>
+      <a href="http://127.0.0.1:4280/">http://127.0.0.1:4280/</a><br>
+      <a href="http://127.0.0.1:4280/">http://127.0.0.1:4280/</a>
+    </td>
+  </tr>
+  <tr>
+    <td class="column-head">References</td>
+    <td></td>
+</table>
+
+<table class="dataTable">
+  <tr>
+    <td class="column-head">URI</td>
+    <td>/robots.txt</td>
+  </tr>
+  <tr>
+    <td class="column-head">HTTP Method</td>
+    <td>GET</td>
+  </tr>
+  <tr>
+    <td class="column-head">Description</td>
+    <td>/robots.txt: The X-Content-Type-Options header is not set. This could allow the user agent to render the content of the site in a different fashion to the MIME type.</td>
+  </tr>
+  <tr>
+    <td class="column-head">Test Links</td>
+    <td>
+      <a href="http://127.0.0.1:4280/robots.txt">http://127.0.0.1:4280/robots.txt</a><br>
+      <a href="http://127.0.0.1:4280/robots.txt">http://127.0.0.1:4280/robots.txt</a>
+    </td>
+  </tr>
+  <tr>
+    <td class="column-head">References</td>
+    <td><a href='https://www.netsparker.com/web-vulnerability-scanner/vulnerabilities/missing-content-type-header/'>https://www.netsparker.com/web-vulnerability-scanner/vulnerabilities/missing-content-type-header/</a></td>
+</table>
+
+<table class="dataTable">
+  <tr>
+    <td class="column-head">URI</td>
+    <td>/</td>
+  </tr>
+  <tr>
+    <td class="column-head">HTTP Method</td>
+    <td>GET</td>
+  </tr>
+  <tr>
+    <td class="column-head">Description</td>
+    <td>/: Suggested security header missing: x-content-type-options.</td>
+  </tr>
+  <tr>
+    <td class="column-head">Test Links</td>
+    <td>
+      <a href="http://127.0.0.1:4280/">http://127.0.0.1:4280/</a><br>
+      <a href="http://127.0.0.1:4280/">http://127.0.0.1:4280/</a>
+    </td>
+  </tr>
+  <tr>
+    <td class="column-head">References</td>
+    <td><a href='https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options'>https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options</a></td>
+</table>
+
+<table class="dataTable">
+  <tr>
+    <td class="column-head">URI</td>
+    <td>/</td>
+  </tr>
+  <tr>
+    <td class="column-head">HTTP Method</td>
+    <td>GET</td>
+  </tr>
+  <tr>
+    <td class="column-head">Description</td>
+    <td>/: Suggested security header missing: permissions-policy.</td>
+  </tr>
+  <tr>
+    <td class="column-head">Test Links</td>
+    <td>
+      <a href="http://127.0.0.1:4280/">http://127.0.0.1:4280/</a><br>
+      <a href="http://127.0.0.1:4280/">http://127.0.0.1:4280/</a>
+    </td>
+  </tr>
+  <tr>
+    <td class="column-head">References</td>
+    <td><a href='https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy'>https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy</a></td>
+</table>
+
+<table class="dataTable">
+  <tr>
+    <td class="column-head">URI</td>
+    <td>/</td>
+  </tr>
+  <tr>
+    <td class="column-head">HTTP Method</td>
+    <td>GET</td>
+  </tr>
+  <tr>
+    <td class="column-head">Description</td>
+    <td>/: Suggested security header missing: strict-transport-security.</td>
+  </tr>
+  <tr>
+    <td class="column-head">Test Links</td>
+    <td>
+      <a href="http://127.0.0.1:4280/">http://127.0.0.1:4280/</a><br>
+      <a href="http://127.0.0.1:4280/">http://127.0.0.1:4280/</a>
+    </td>
+  </tr>
+  <tr>
+    <td class="column-head">References</td>
+    <td><a href='https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security'>https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security</a></td>
+</table>
+
+<table class="dataTable">
+  <tr>
+    <td class="column-head">URI</td>
+    <td>/</td>
+  </tr>
+  <tr>
+    <td class="column-head">HTTP Method</td>
+    <td>GET</td>
+  </tr>
+  <tr>
+    <td class="column-head">Description</td>
+    <td>/: Suggested security header missing: referrer-policy.</td>
+  </tr>
+  <tr>
+    <td class="column-head">Test Links</td>
+    <td>
+      <a href="http://127.0.0.1:4280/">http://127.0.0.1:4280/</a><br>
+      <a href="http://127.0.0.1:4280/">http://127.0.0.1:4280/</a>
+    </td>
+  </tr>
+  <tr>
+    <td class="column-head">References</td>
+    <td><a href='https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referrer-Policy'>https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referrer-Policy</a></td>
+</table>
+
+<table class="dataTable">
+  <tr>
+    <td class="column-head">URI</td>
+    <td>/</td>
+  </tr>
+  <tr>
+    <td class="column-head">HTTP Method</td>
+    <td>GET</td>
+  </tr>
+  <tr>
+    <td class="column-head">Description</td>
+    <td>/: Suggested security header missing: content-security-policy.</td>
+  </tr>
+  <tr>
+    <td class="column-head">Test Links</td>
+    <td>
+      <a href="http://127.0.0.1:4280/">http://127.0.0.1:4280/</a><br>
+      <a href="http://127.0.0.1:4280/">http://127.0.0.1:4280/</a>
+    </td>
+  </tr>
+  <tr>
+    <td class="column-head">References</td>
+    <td><a href='https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP'>https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP</a></td>
+</table>
+
+<table class="dataTable">
+  <tr>
+    <td class="column-head">URI</td>
+    <td>///etc/hosts</td>
+  </tr>
+  <tr>
+    <td class="column-head">HTTP Method</td>
+    <td>GET</td>
+  </tr>
+  <tr>
+    <td class="column-head">Description</td>
+    <td>///etc/hosts: The server install allows reading of any system file by adding an extra '/' to the URL.</td>
+  </tr>
+  <tr>
+    <td class="column-head">Test Links</td>
+    <td>
+      <a href="http://127.0.0.1:4280///etc/hosts">http://127.0.0.1:4280///etc/hosts</a><br>
+      <a href="http://127.0.0.1:4280///etc/hosts">http://127.0.0.1:4280///etc/hosts</a>
+    </td>
+  </tr>
+  <tr>
+    <td class="column-head">References</td>
+    <td></td>
+</table>
+
+<table class="dataTable">
+  <tr>
+    <td class="column-head">URI</td>
+    <td>/server-status</td>
+  </tr>
+  <tr>
+    <td class="column-head">HTTP Method</td>
+    <td>GET</td>
+  </tr>
+  <tr>
+    <td class="column-head">Description</td>
+    <td>/server-status: This reveals Apache information. Comment out appropriate line in the Apache conf file or restrict access to allowed sources.</td>
+  </tr>
+  <tr>
+    <td class="column-head">Test Links</td>
+    <td>
+      <a href="http://127.0.0.1:4280/server-status">http://127.0.0.1:4280/server-status</a><br>
+      <a href="http://127.0.0.1:4280/server-status">http://127.0.0.1:4280/server-status</a>
+    </td>
+  </tr>
+  <tr>
+    <td class="column-head">References</td>
+    <td><a href='https://vulners.com/osvdb/OSVDB:561'>OSVDB-561</a></td>
+</table>
+
+<table class="dataTable">
+  <tr>
+    <td class="column-head">URI</td>
+    <td>/login.php</td>
+  </tr>
+  <tr>
+    <td class="column-head">HTTP Method</td>
+    <td>GET</td>
+  </tr>
+  <tr>
+    <td class="column-head">Description</td>
+    <td>/login.php: Admin login page/section found.</td>
+  </tr>
+  <tr>
+    <td class="column-head">Test Links</td>
+    <td>
+      <a href="http://127.0.0.1:4280/login.php">http://127.0.0.1:4280/login.php</a><br>
+      <a href="http://127.0.0.1:4280/login.php">http://127.0.0.1:4280/login.php</a>
+    </td>
+  </tr>
+  <tr>
+    <td class="column-head">References</td>
+    <td></td>
+</table>
+
+<table class="dataTable">
+  <tr>
+    <td class="column-head">URI</td>
+    <td>/wp-content/themes/twentyeleven/images/headers/server.php?filesrc=/etc/hosts</td>
+  </tr>
+  <tr>
+    <td class="column-head">HTTP Method</td>
+    <td>GET</td>
+  </tr>
+  <tr>
+    <td class="column-head">Description</td>
+    <td>/wp-content/themes/twentyeleven/images/headers/server.php?filesrc=/etc/hosts: A PHP backdoor file manager was found.</td>
+  </tr>
+  <tr>
+    <td class="column-head">Test Links</td>
+    <td>
+      <a href="http://127.0.0.1:4280/wp-content/themes/twentyeleven/images/headers/server.php?filesrc=/etc/hosts">http://127.0.0.1:4280/wp-content/themes/twentyeleven/images/headers/server.php?filesrc=/etc/hosts</a><br>
+      <a href="http://127.0.0.1:4280/wp-content/themes/twentyeleven/images/headers/server.php?filesrc=/etc/hosts">http://127.0.0.1:4280/wp-content/themes/twentyeleven/images/headers/server.php?filesrc=/etc/hosts</a>
+    </td>
+  </tr>
+  <tr>
+    <td class="column-head">References</td>
+    <td></td>
+</table>
+
+<table class="dataTable">
+  <tr>
+    <td class="column-head">URI</td>
+    <td>/wordpress/wp-content/themes/twentyeleven/images/headers/server.php?filesrc=/etc/hosts</td>
+  </tr>
+  <tr>
+    <td class="column-head">HTTP Method</td>
+    <td>GET</td>
+  </tr>
+  <tr>
+    <td class="column-head">Description</td>
+    <td>/wordpress/wp-content/themes/twentyeleven/images/headers/server.php?filesrc=/etc/hosts: A PHP backdoor file manager was found.</td>
+  </tr>
+  <tr>
+    <td class="column-head">Test Links</td>
+    <td>
+      <a href="http://127.0.0.1:4280/wordpress/wp-content/themes/twentyeleven/images/headers/server.php?filesrc=/etc/hosts">http://127.0.0.1:4280/wordpress/wp-content/themes/twentyeleven/images/headers/server.php?filesrc=/etc/hosts</a><br>
+      <a href="http://127.0.0.1:4280/wordpress/wp-content/themes/twentyeleven/images/headers/server.php?filesrc=/etc/hosts">http://127.0.0.1:4280/wordpress/wp-content/themes/twentyeleven/images/headers/server.php?filesrc=/etc/hosts</a>
+    </td>
+  </tr>
+  <tr>
+    <td class="column-head">References</td>
+    <td></td>
+</table>
+
+<table class="dataTable">
+  <tr>
+    <td class="column-head">URI</td>
+    <td>/wp-includes/Requests/Utility/content-post.php?filesrc=/etc/hosts</td>
+  </tr>
+  <tr>
+    <td class="column-head">HTTP Method</td>
+    <td>GET</td>
+  </tr>
+  <tr>
+    <td class="column-head">Description</td>
+    <td>/wp-includes/Requests/Utility/content-post.php?filesrc=/etc/hosts: A PHP backdoor file manager was found.</td>
+  </tr>
+  <tr>
+    <td class="column-head">Test Links</td>
+    <td>
+      <a href="http://127.0.0.1:4280/wp-includes/Requests/Utility/content-post.php?filesrc=/etc/hosts">http://127.0.0.1:4280/wp-includes/Requests/Utility/content-post.php?filesrc=/etc/hosts</a><br>
+      <a href="http://127.0.0.1:4280/wp-includes/Requests/Utility/content-post.php?filesrc=/etc/hosts">http://127.0.0.1:4280/wp-includes/Requests/Utility/content-post.php?filesrc=/etc/hosts</a>
+    </td>
+  </tr>
+  <tr>
+    <td class="column-head">References</td>
+    <td></td>
+</table>
+
+<table class="dataTable">
+  <tr>
+    <td class="column-head">URI</td>
+    <td>/wordpress/wp-includes/Requests/Utility/content-post.php?filesrc=/etc/hosts</td>
+  </tr>
+  <tr>
+    <td class="column-head">HTTP Method</td>
+    <td>GET</td>
+  </tr>
+  <tr>
+    <td class="column-head">Description</td>
+    <td>/wordpress/wp-includes/Requests/Utility/content-post.php?filesrc=/etc/hosts: A PHP backdoor file manager was found.</td>
+  </tr>
+  <tr>
+    <td class="column-head">Test Links</td>
+    <td>
+      <a href="http://127.0.0.1:4280/wordpress/wp-includes/Requests/Utility/content-post.php?filesrc=/etc/hosts">http://127.0.0.1:4280/wordpress/wp-includes/Requests/Utility/content-post.php?filesrc=/etc/hosts</a><br>
+      <a href="http://127.0.0.1:4280/wordpress/wp-includes/Requests/Utility/content-post.php?filesrc=/etc/hosts">http://127.0.0.1:4280/wordpress/wp-includes/Requests/Utility/content-post.php?filesrc=/etc/hosts</a>
+    </td>
+  </tr>
+  <tr>
+    <td class="column-head">References</td>
+    <td></td>
+</table>
+
+<table class="dataTable">
+  <tr>
+    <td class="column-head">URI</td>
+    <td>/wp-includes/js/tinymce/themes/modern/Meuhy.php?filesrc=/etc/hosts</td>
+  </tr>
+  <tr>
+    <td class="column-head">HTTP Method</td>
+    <td>GET</td>
+  </tr>
+  <tr>
+    <td class="column-head">Description</td>
+    <td>/wp-includes/js/tinymce/themes/modern/Meuhy.php?filesrc=/etc/hosts: A PHP backdoor file manager was found.</td>
+  </tr>
+  <tr>
+    <td class="column-head">Test Links</td>
+    <td>
+      <a href="http://127.0.0.1:4280/wp-includes/js/tinymce/themes/modern/Meuhy.php?filesrc=/etc/hosts">http://127.0.0.1:4280/wp-includes/js/tinymce/themes/modern/Meuhy.php?filesrc=/etc/hosts</a><br>
+      <a href="http://127.0.0.1:4280/wp-includes/js/tinymce/themes/modern/Meuhy.php?filesrc=/etc/hosts">http://127.0.0.1:4280/wp-includes/js/tinymce/themes/modern/Meuhy.php?filesrc=/etc/hosts</a>
+    </td>
+  </tr>
+  <tr>
+    <td class="column-head">References</td>
+    <td></td>
+</table>
+
+<table class="dataTable">
+  <tr>
+    <td class="column-head">URI</td>
+    <td>/wordpress/wp-includes/js/tinymce/themes/modern/Meuhy.php?filesrc=/etc/hosts</td>
+  </tr>
+  <tr>
+    <td class="column-head">HTTP Method</td>
+    <td>GET</td>
+  </tr>
+  <tr>
+    <td class="column-head">Description</td>
+    <td>/wordpress/wp-includes/js/tinymce/themes/modern/Meuhy.php?filesrc=/etc/hosts: A PHP backdoor file manager was found.</td>
+  </tr>
+  <tr>
+    <td class="column-head">Test Links</td>
+    <td>
+      <a href="http://127.0.0.1:4280/wordpress/wp-includes/js/tinymce/themes/modern/Meuhy.php?filesrc=/etc/hosts">http://127.0.0.1:4280/wordpress/wp-includes/js/tinymce/themes/modern/Meuhy.php?filesrc=/etc/hosts</a><br>
+      <a href="http://127.0.0.1:4280/wordpress/wp-includes/js/tinymce/themes/modern/Meuhy.php?filesrc=/etc/hosts">http://127.0.0.1:4280/wordpress/wp-includes/js/tinymce/themes/modern/Meuhy.php?filesrc=/etc/hosts</a>
+    </td>
+  </tr>
+  <tr>
+    <td class="column-head">References</td>
+    <td></td>
+</table>
+
+<table class="dataTable">
+  <tr>
+    <td class="column-head">URI</td>
+    <td>/assets/mobirise/css/meta.php?filesrc=</td>
+  </tr>
+  <tr>
+    <td class="column-head">HTTP Method</td>
+    <td>GET</td>
+  </tr>
+  <tr>
+    <td class="column-head">Description</td>
+    <td>/assets/mobirise/css/meta.php?filesrc=: A PHP backdoor file manager was found.</td>
+  </tr>
+  <tr>
+    <td class="column-head">Test Links</td>
+    <td>
+      <a href="http://127.0.0.1:4280/assets/mobirise/css/meta.php?filesrc=">http://127.0.0.1:4280/assets/mobirise/css/meta.php?filesrc=</a><br>
+      <a href="http://127.0.0.1:4280/assets/mobirise/css/meta.php?filesrc=">http://127.0.0.1:4280/assets/mobirise/css/meta.php?filesrc=</a>
+    </td>
+  </tr>
+  <tr>
+    <td class="column-head">References</td>
+    <td></td>
+</table>
+
+<table class="dataTable">
+  <tr>
+    <td class="column-head">URI</td>
+    <td>/login.cgi?cli=aa%20aa%27cat%20/etc/hosts</td>
+  </tr>
+  <tr>
+    <td class="column-head">HTTP Method</td>
+    <td>GET</td>
+  </tr>
+  <tr>
+    <td class="column-head">Description</td>
+    <td>/login.cgi?cli=aa%20aa%27cat%20/etc/hosts: Some D-Link router remote command execution.</td>
+  </tr>
+  <tr>
+    <td class="column-head">Test Links</td>
+    <td>
+      <a href="http://127.0.0.1:4280/login.cgi?cli=aa%20aa%27cat%20/etc/hosts">http://127.0.0.1:4280/login.cgi?cli=aa%20aa%27cat%20/etc/hosts</a><br>
+      <a href="http://127.0.0.1:4280/login.cgi?cli=aa%20aa%27cat%20/etc/hosts">http://127.0.0.1:4280/login.cgi?cli=aa%20aa%27cat%20/etc/hosts</a>
+    </td>
+  </tr>
+  <tr>
+    <td class="column-head">References</td>
+    <td></td>
+</table>
+
+<table class="dataTable">
+  <tr>
+    <td class="column-head">URI</td>
+    <td>/shell?cat+/etc/hosts</td>
+  </tr>
+  <tr>
+    <td class="column-head">HTTP Method</td>
+    <td>GET</td>
+  </tr>
+  <tr>
+    <td class="column-head">Description</td>
+    <td>/shell?cat+/etc/hosts: A backdoor was identified.</td>
+  </tr>
+  <tr>
+    <td class="column-head">Test Links</td>
+    <td>
+      <a href="http://127.0.0.1:4280/shell?cat+/etc/hosts">http://127.0.0.1:4280/shell?cat+/etc/hosts</a><br>
+      <a href="http://127.0.0.1:4280/shell?cat+/etc/hosts">http://127.0.0.1:4280/shell?cat+/etc/hosts</a>
+    </td>
+  </tr>
+  <tr>
+    <td class="column-head">References</td>
+    <td></td>
+</table>
+
+<div>
+<p></p>
+<table class="headerTable">
+ <tr>
+  <td>Host Summary</td>
+ </tr>
+</table>
+<table  class="dataTable">
+ <tr>
+  <td class="column-head">Start Time</td>
+  <td>2026-11-30 13:00:08</td>
+ </tr>
+ <tr>
+  <td class="column-head">End Time</td>
+  <td>2026-11-30 13:00:56</td>
+ </tr>
+ <tr>
+  <td class="column-head">Elapsed Time</td>
+  <td>48 seconds</td>
+ </tr>
+ <tr>
+  <td class="column-head">Statistics</td>
+  <td>26599 requests, 0 errors, 19 findings</td>
+ </tr>
+</table>
+</div>
+<p></p>
+
+<p></p>
+<table class="headerTable">
+  <tr>
+    <td>Scan Summary</td>
+  </tr>
+</table>
+<table class="dataTable">
+  <tr>
+    <td class="column-head">Software Details</td>
+    <td><a href="http://cirt.net/">Nikto 2.5.0</a></td>
+  <tr>
+    <td class="column-head">CLI Options</td>
+    <td>-h http://127.0.0.1:4280 -C all -Option STATIC-COOKIE=security=low; PHPSESSID=293b91b86e1e9b9cbee2a748dc3abce4 -o /tmp/raport_nikto_auth.html -Format htm</td>
+  </tr>
+  <tr>
+    <td class="column-head">Hosts Tested</td>
+    <td>1</td>
+  </tr>
+  <tr>
+    <td class="column-head">Start Time</td>
+    <td>Mon Nov 30 13:00:08 2026</td>
+  </tr>
+  <tr>
+    <td class="column-head">End Time</td>
+    <td>Mon Nov 30 13:00:56 2026</td>
+  </tr>
+  <tr>
+    <td class="column-head">Elapsed Time</td>
+    <td>48 seconds</td>
+  </tr>
+</table>
+<p></p>
+<p class="copyright">&copy; 2008 Chris Sullo</p>
+
+<!-- (c) 2008 Chris Sullo -->
+
+</body>
+</html>
+
