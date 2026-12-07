@@ -70,3 +70,21 @@ services:
       dast.test_cmd: '["/usr/bin/nikto.pl","-h","{target_url}","-output","{out_path}"]'
       dast.test_ext: "txt"
     restart: "no"
+
+  scanner-zap:
+      image: docker.io/zaproxy/zap-stable:latest
+      container_name: scanner-zap
+      entrypoint: ["/bin/sh", "-c"]
+      command: ["zap-webswing.sh"]
+      ports:
+        - "127.0.0.1:8080:8080"
+      networks:
+        - dast-net
+      volumes:
+        - ./reports:/reports:Z
+        - ./api-specs:/zap/wrk/specs:Z
+      labels:
+        dast.managed: "true"
+        dast.group: "zap"
+        dast.role: "scanner"
+      restart: "no"

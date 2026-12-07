@@ -4,10 +4,16 @@ from pathlib import Path
 from typing import Literal
 import docker
 from docker.errors import NotFound, APIError
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse, FileResponse
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import HTMLResponse, FileResponse, RedirectResponse, Response
 from pydantic import BaseModel
 from datetime import datetime
+import httpx
+
+from threading import Lock
+
+SCAN_LOCK = Lock()
+ACTIVE_SCANS: dict[str, dict] = {}
 
 app = FastAPI(title="DAST Lab Controller")
 client = docker.DockerClient(base_url="unix:///var/run/docker.sock")
@@ -186,7 +192,6 @@ def get_running_test_options():
 @app.post("/tests/run")
 def run_test(req: RunTestRequest):
     groups = _build_groups_list()
-    
 
     target_entry = next(
         (g for g in groups if g["role"] == "target" and g["group"] == req.target_group),
@@ -229,7 +234,24 @@ def run_test(req: RunTestRequest):
         for part in preset["command_template"]
     ]
 
-    exit_code, output = scanner.exec_run(cmd)
+    with SCAN_LOCK:
+        if req.scanner_container in ACTIVE_SCANS:
+            raise HTTPException(
+                status_code=409,
+                detail="Ten skaner już wykonuje test",
+            )
+        ACTIVE_SCANS[req.scanner_container] = {
+            "target_group": req.target_group,
+            "test_id": req.test_id,
+            "filename": filename,
+        }
+
+    try:
+        exit_code, output = scanner.exec_run(cmd)
+    finally:
+        with SCAN_LOCK:
+            ACTIVE_SCANS.pop(req.scanner_container, None)
+
     return {
         "exit_code": exit_code,
         "test_label": preset["label"],
@@ -258,3 +280,53 @@ def get_report(filename: str):
     if not target.exists() or not target.is_file():
         raise HTTPException(status_code=404, detail="Report not found")
     return FileResponse(target, media_type="text/plain")
+
+
+EXCLUDED_HEADERS = {
+    "content-length",
+    "content-encoding",
+    "transfer-encoding",
+    "connection",
+    "keep-alive",
+}
+
+@app.api_route("/zap", methods=["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"])
+async def proxy_zap_root():
+    return RedirectResponse(url="/zap/", status_code=307)
+
+@app.api_route("/zap/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"])
+async def proxy_zap(request: Request, path: str = ""):
+    target_path = f"/zap/{path}" if path else "/zap/"
+    url = f"http://scanner-zap:8080{target_path}"
+    if request.url.query:
+        url = f"{url}?{request.url.query}"
+
+    headers = {
+        k: v for k, v in request.headers.items()
+        if k.lower() not in {"host", "accept-encoding"}
+    }
+    body = await request.body()
+
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client_http:
+            upstream = await client_http.request(
+                method=request.method,
+                url=url,
+                headers=headers,
+                content=body,
+                follow_redirects=False,
+            )
+        resp_headers = {
+            k: v for k, v in upstream.headers.items()
+            if k.lower() not in EXCLUDED_HEADERS
+        }
+        return Response(
+            content=upstream.content,
+            status_code=upstream.status_code,
+            headers=resp_headers,
+        )
+    except httpx.RequestError:
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "Kontener ZAP (scanner-zap) jest wyłączony lub jeszcze startuje."},
+        )
