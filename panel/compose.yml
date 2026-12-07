@@ -1,0 +1,72 @@
+networks:
+  dast-net:
+    name: dast-net
+    driver: bridge
+
+volumes:
+  reports-data:
+
+services:
+  panel:
+    build: ./manager
+    container_name: dast-panel
+    ports:
+      - "8000:8000"
+    networks:
+      - dast-net
+    volumes:
+      - ${XDG_RUNTIME_DIR}/podman/podman.sock:/var/run/docker.sock:Z
+      - ./reports:/reports:Z
+    environment:
+      - TARGET_NETWORK=dast-net
+      - REPORTS_DIR=/reports
+    restart: unless-stopped
+
+  target-juice-shop:
+    image: docker.io/bkimminich/juice-shop:latest
+    container_name: target-juice-shop
+    networks:
+      - dast-net
+    labels:
+      dast.managed: "true"
+      dast.group: "juice-shop"
+      dast.role: "target"
+      dast.target_url: "http://target-juice-shop:3000"
+    restart: "no"
+
+  scanner-nuclei:
+    image: docker.io/projectdiscovery/nuclei:latest
+    container_name: scanner-nuclei
+    entrypoint: ["sleep", "infinity"]
+    networks:
+      - dast-net
+    volumes:
+      - ./reports:/reports:Z
+    labels:
+      dast.managed: "true"
+      dast.group: "nuclei"
+      dast.role: "scanner"
+      dast.test_id: "nuclei-cves-misconfig"
+      dast.test_label: "Nuclei — CVE, ekspozycje i błędne konfiguracje"
+      dast.test_cmd: '["nuclei","-u","{target_url}","-tags","cve,exposure,misconfig","-jsonl","-o","{out_path}"]'
+      dast.test_ext: "jsonl"
+    restart: "no"
+
+  scanner-nikto:
+    image: docker.io/frapsoft/nikto:latest
+    container_name: scanner-nikto
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["tail -f /dev/null"]
+    networks:
+      - dast-net
+    volumes:
+      - ./reports:/reports:Z
+    labels:
+      dast.managed: "true"
+      dast.group: "nikto"
+      dast.role: "scanner"
+      dast.test_id: "nikto-web-scan"
+      dast.test_label: "Nikto — skan podatności serwera WWW"
+      dast.test_cmd: '["/usr/bin/nikto.pl","-h","{target_url}","-output","{out_path}"]'
+      dast.test_ext: "txt"
+    restart: "no"

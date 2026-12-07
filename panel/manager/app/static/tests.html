@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Testy i raporty — DAST Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <div class="max-w-6xl mx-auto px-6 py-8 space-y-8">
+
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
+      <div class="space-y-1">
+        <h1 class="text-2xl font-bold tracking-tight text-white">DAST & AI Lab — Testy</h1>
+        <nav class="flex items-center gap-4 text-sm">
+          <a href="/" class="text-slate-400 hover:text-white transition">Kontenery (Start/Stop)</a>
+          <a href="/tests" class="text-emerald-400 font-semibold border-b-2 border-emerald-400 pb-0.5">Testy i raporty</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="refreshAll()" class="px-3 py-1.5 text-sm bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700 transition">
+          Odśwież aktywne
+        </button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <!-- Formularz z rozwijanymi listami -->
+      <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+        <h2 class="text-lg font-semibold text-slate-200">Wybór testu (tylko włączone kontenery)</h2>
+
+        <form id="test-form" class="space-y-4">
+          <div>
+            <label for="target-select" class="block text-xs text-slate-400 mb-1">Włączona aplikacja docelowa</label>
+            <select id="target-select"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+            </select>
+          </div>
+
+          <div>
+            <label for="scanner-select" class="block text-xs text-slate-400 mb-1">Włączone narzędzie</label>
+            <select id="scanner-select"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+            </select>
+          </div>
+
+          <div>
+            <label for="test-select" class="block text-xs text-slate-400 mb-1">Test dostępny dla wybranego narzędzia</label>
+            <select id="test-select"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+            </select>
+          </div>
+
+          <button id="run-btn" type="submit"
+            class="w-full py-2 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-medium rounded-lg text-sm transition">
+            Uruchom test
+          </button>
+        </form>
+
+        <div>
+          <div class="text-xs text-slate-400 mb-1">Wynik uruchomienia</div>
+          <pre id="test-logs" class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-slate-300 h-44 overflow-auto whitespace-pre-wrap">Jeśli jakaś lista jest pusta, włącz odpowiedni kontener na stronie głównej (/).</pre>
+        </div>
+      </section>
+
+      <!-- Raporty -->
+      <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-slate-200">Raporty</h2>
+            <button onclick="loadReports()" class="text-xs text-slate-400 hover:text-white">Odśwież</button>
+          </div>
+          <div id="reports-list" class="divide-y divide-slate-800 border border-slate-800 rounded-lg overflow-hidden bg-slate-950 max-h-48 overflow-y-auto">
+            <div class="p-3 text-xs text-slate-500">Brak raportów.</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs text-slate-400">Podgląd raportu</span>
+            <span id="preview-title" class="text-xs text-emerald-400 font-mono"></span>
+          </div>
+          <pre id="report-preview" class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-slate-300 h-44 overflow-auto whitespace-pre-wrap">Wybierz plik z listy powyżej.</pre>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    let scannersCache = [];
+
+    function renderTestsForSelectedScanner() {
+      const scannerName = document.getElementById('scanner-select').value;
+      const testSelect = document.getElementById('test-select');
+      const scanner = scannersCache.find(s => s.container === scannerName);
+
+      if (!scanner || !scanner.tests.length) {
+        testSelect.innerHTML = '<option value="">Brak zdefiniowanych testów dla wybranego narzędzia</option>';
+        return;
+      }
+
+      testSelect.innerHTML = scanner.tests
+        .map(t => `<option value="${t.id}">${t.label}</option>`)
+        .join('');
+    }
+
+    async function loadRunningOptions() {
+      const res = await fetch('/tests/running-options');
+      const data = await res.json();
+
+      const targetSelect = document.getElementById('target-select');
+      const scannerSelect = document.getElementById('scanner-select');
+      const runBtn = document.getElementById('run-btn');
+
+      if (data.targets.length) {
+        targetSelect.innerHTML = data.targets
+          .map(t => `<option value="${t.group}">${t.group} (${t.url})</option>`)
+          .join('');
+      } else {
+        targetSelect.innerHTML = '<option value="">Brak włączonych aplikacji docelowych</option>';
+      }
+
+      scannersCache = data.scanners || [];
+      if (scannersCache.length) {
+        scannerSelect.innerHTML = scannersCache
+          .map(s => `<option value="${s.container}">${s.container} [grupa: ${s.group}]</option>`)
+          .join('');
+      } else {
+        scannerSelect.innerHTML = '<option value="">Brak włączonych narzędzi</option>';
+      }
+
+      renderTestsForSelectedScanner();
+      runBtn.disabled = !(data.targets.length && scannersCache.length);
+    }
+
+    document.getElementById('scanner-select').addEventListener('change', renderTestsForSelectedScanner);
+
+    async function loadReports() {
+      const list = document.getElementById('reports-list');
+      const res = await fetch('/reports');
+      const files = await res.json();
+      if (!files.length) {
+        list.innerHTML = '<div class="p-3 text-xs text-slate-500">Brak wygenerowanych raportów.</div>';
+        return;
+      }
+      list.innerHTML = files.map(f => `
+        <button onclick="previewReport('${f.name}')"
+          class="w-full text-left px-3 py-2 text-xs hover:bg-slate-900 flex items-center justify-between transition">
+          <span class="font-mono text-slate-200">${f.name}</span>
+          <span class="text-slate-500">${(f.size_bytes / 1024).toFixed(1)} KB</span>
+        </button>
+      `).join('');
+    }
+
+    async function previewReport(name) {
+      document.getElementById('preview-title').textContent = name;
+      const box = document.getElementById('report-preview');
+      box.textContent = 'Ładowanie...';
+      const res = await fetch(`/reports/${encodeURIComponent(name)}`);
+      box.textContent = await res.text();
+    }
+
+    document.getElementById('test-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('run-btn');
+      const logs = document.getElementById('test-logs');
+      btn.disabled = true;
+      btn.textContent = 'Uruchamianie...';
+      logs.textContent = 'Wykonywanie testu...';
+
+      try {
+        const res = await fetch('/tests/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            target_group: document.getElementById('target-select').value,
+            scanner_container: document.getElementById('scanner-select').value,
+            test_id: document.getElementById('test-select').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          logs.textContent = `BŁĄD (${res.status}): ${data.detail}`;
+        } else {
+          logs.textContent = `Exit code: ${data.exit_code}\nRaport: ${data.report_path}\n\n${data.logs_tail || '(brak stdout)'}`;
+          await loadReports();
+        }
+      } catch (err) {
+        logs.textContent = `Błąd: ${err.message}`;
+      } finally {
+        btn.textContent = 'Uruchom test';
+        await loadRunningOptions();
+      }
+    });
+
+    async function refreshAll() {
+      await Promise.all([loadRunningOptions(), loadReports()]);
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>
