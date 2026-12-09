@@ -15,8 +15,8 @@ services:
     networks:
       - dast-net
     volumes:
-      - ${XDG_RUNTIME_DIR}/podman/podman.sock:/var/run/docker.sock:Z
-      - ./reports:/reports:Z
+      - ${XDG_RUNTIME_DIR:-/run/user/1000}/podman/podman.sock:/var/run/docker.sock:Z
+      - ./reports:/reports:z
     environment:
       - TARGET_NETWORK=dast-net
       - REPORTS_DIR=/reports
@@ -41,7 +41,7 @@ services:
     networks:
       - dast-net
     volumes:
-      - ./reports:/reports:Z
+      - ./reports:/reports:z
     labels:
       dast.managed: "true"
       dast.group: "nuclei"
@@ -60,7 +60,7 @@ services:
     networks:
       - dast-net
     volumes:
-      - ./reports:/reports:Z
+      - ./reports:/reports:z
     labels:
       dast.managed: "true"
       dast.group: "nikto"
@@ -72,19 +72,19 @@ services:
     restart: "no"
 
   scanner-zap:
-      image: docker.io/zaproxy/zap-stable:latest
-      container_name: scanner-zap
-      entrypoint: ["/bin/sh", "-c"]
-      command: ["zap-webswing.sh"]
-      ports:
-        - "127.0.0.1:8080:8080"
-      networks:
-        - dast-net
-      volumes:
-        - ./reports:/reports:Z
-        - ./api-specs:/zap/wrk/specs:Z
-      labels:
-        dast.managed: "true"
-        dast.group: "zap"
-        dast.role: "scanner"
-      restart: "no"
+    image: docker.io/zaproxy/zap-stable:latest
+    container_name: scanner-zap
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["zap-webswing.sh"]
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      - dast-net
+    volumes:
+      - ./reports:/reports:z
+      - ./api-specs:/zap/wrk/specs:z
+    labels:
+      dast.managed: "true"
+      dast.group: "zap"
+      dast.role: "scanner"
+    restart: "no"

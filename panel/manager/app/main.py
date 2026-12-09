@@ -1,14 +1,16 @@
+import asyncio
 import json
 import os
 from pathlib import Path
 from typing import Literal
 import docker
 from docker.errors import NotFound, APIError
-from fastapi import FastAPI, HTTPException, Request, Response
-from fastapi.responses import HTMLResponse, FileResponse, RedirectResponse, Response
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import HTMLResponse, FileResponse, JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel
 from datetime import datetime
 import httpx
+import websockets
 
 from threading import Lock
 
@@ -316,10 +318,13 @@ async def proxy_zap(request: Request, path: str = ""):
                 content=body,
                 follow_redirects=False,
             )
-        resp_headers = {
-            k: v for k, v in upstream.headers.items()
-            if k.lower() not in EXCLUDED_HEADERS
-        }
+        resp_headers = {}
+        for k, v in upstream.headers.items():
+            if k.lower() in EXCLUDED_HEADERS:
+                continue
+            if k.lower() == "location" and v.startswith("http://scanner-zap:8080"):
+                v = v.removeprefix("http://scanner-zap:8080") or "/zap/"
+            resp_headers[k] = v
         return Response(
             content=upstream.content,
             status_code=upstream.status_code,
@@ -330,3 +335,60 @@ async def proxy_zap(request: Request, path: str = ""):
             status_code=503,
             content={"detail": "Kontener ZAP (scanner-zap) jest wyłączony lub jeszcze startuje."},
         )
+
+
+@app.websocket("/zap/{path:path}")
+async def proxy_zap_ws(websocket: WebSocket, path: str = ""):
+    target_path = f"/zap/{path}" if path else "/zap/"
+    ws_url = f"ws://scanner-zap:8080{target_path}"
+    if websocket.url.query:
+        ws_url = f"{ws_url}?{websocket.url.query}"
+
+    proto_header = websocket.headers.get("sec-websocket-protocol")
+    subprotocols = [p.strip() for p in proto_header.split(",") if p.strip()] if proto_header else None
+    origin = websocket.headers.get("origin")
+
+    try:
+        async with websockets.connect(
+            ws_url,
+            subprotocols=subprotocols,
+            origin=origin,
+            max_size=None,
+        ) as upstream_ws:
+            await websocket.accept(subprotocol=upstream_ws.subprotocol)
+
+            async def client_to_upstream():
+                while True:
+                    msg = await websocket.receive()
+                    if msg["type"] == "websocket.disconnect":
+                        break
+                    if msg.get("text") is not None:
+                        await upstream_ws.send(msg["text"])
+                    elif msg.get("bytes") is not None:
+                        await upstream_ws.send(msg["bytes"])
+
+            async def upstream_to_client():
+                async for msg in upstream_ws:
+                    if isinstance(msg, bytes):
+                        await websocket.send_bytes(msg)
+                    else:
+                        await websocket.send_text(msg)
+
+            done, pending = await asyncio.wait(
+                [
+                    asyncio.create_task(client_to_upstream()),
+                    asyncio.create_task(upstream_to_client()),
+                ],
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+            for task in pending:
+                task.cancel()
+            await asyncio.gather(*pending, return_exceptions=True)
+            for task in done:
+                if not task.cancelled():
+                    task.exception()
+    except (WebSocketDisconnect, websockets.exceptions.WebSocketException, OSError):
+        try:
+            await websocket.close(code=1011)
+        except Exception:
+            pass
