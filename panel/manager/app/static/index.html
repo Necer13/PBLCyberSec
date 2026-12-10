@@ -26,8 +26,19 @@
     </header>
 
     <section class="space-y-3">
-      <div id="groups-list" class="space-y-3">
-        <div class="text-slate-500 text-sm">Ładowanie kontenerów...</div>
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-semibold text-sky-300">Aplikacje do testowania (cele)</h2>
+        <span class="text-xs text-slate-400">Użyj „Uruchom tylko tę”, aby zatrzymać pozostałe cele i włączyć wybrany.</span>
+      </div>
+      <div id="targets-list" class="space-y-3">
+        <div class="text-slate-500 text-sm">Ładowanie aplikacji...</div>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-purple-300">Narzędzia / skanery</h2>
+      <div id="scanners-list" class="space-y-3">
+        <div class="text-slate-500 text-sm">Ładowanie skanerów...</div>
       </div>
     </section>
 
@@ -67,8 +78,86 @@
       }
     }
 
+    async function soloTarget(group, btn) {
+      const prev = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Przełączanie...';
+      try {
+        const res = await fetch(`/targets/${encodeURIComponent(group)}/solo`, { method: 'POST' });
+        if (!res.ok) {
+          const err = await res.json();
+          alert(`Błąd: ${err.detail || res.statusText}`);
+        }
+      } finally {
+        btn.textContent = prev;
+        await loadGroups();
+      }
+    }
+
+    function renderGroupCard(g) {
+      const active = g.containers.filter(c => c.status === 'running').length;
+      const rows = g.containers.map(c => `
+        <div class="flex items-center justify-between text-xs py-1.5 px-3 rounded bg-slate-950 border border-slate-800/80">
+          <span class="font-mono text-slate-200">${c.name}</span>
+          <span class="font-mono text-slate-500">${c.image}</span>
+          <span class="${c.status === 'running' ? 'text-emerald-400' : 'text-slate-500'} font-medium">${c.status}</span>
+        </div>
+      `).join('');
+
+      const isUp = g.state === 'running' || g.state === 'partial';
+      const openBtn = (isUp && g.public_url) ? `
+        <a href="${g.public_url}" target="_blank" rel="noopener noreferrer"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 transition">
+          Przejdź do strony ↗
+        </a>
+      ` : '';
+      const cfgBtn = (isUp && g.config_url) ? `
+        <a href="${g.config_url}" target="_blank" rel="noopener noreferrer"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-amber-600/20 hover:bg-amber-600/35 text-amber-300 border border-amber-500/30 transition">
+          ${g.config_label || 'Konfiguracja'} ↗
+        </a>
+      ` : '';
+
+      const soloBtn = g.role === 'target' ? `
+        <button onclick="soloTarget('${g.group}', this)"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-sky-600 hover:bg-sky-500 text-white transition">
+          Uruchom tylko tę
+        </button>
+      ` : '';
+
+      return `
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="text-base font-semibold text-white">${g.group}</span>
+              ${roleBadge(g.role)}
+              ${stateBadge(g.state)}
+              <span class="text-xs text-slate-400">${active}/${g.containers.length} running</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${openBtn}
+              ${cfgBtn}
+              ${soloBtn}
+              <button onclick="controlGroup('${g.group}', 'start', this)" ${g.state === 'running' ? 'disabled' : ''}
+                class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white transition">
+                Włącz
+              </button>
+              <button onclick="controlGroup('${g.group}', 'stop', this)" ${g.state === 'stopped' ? 'disabled' : ''}
+                class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-rose-600 hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-500 text-white transition">
+                Wyłącz
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+            ${rows}
+          </div>
+        </div>
+      `;
+    }
+
     async function loadGroups() {
-      const box = document.getElementById('groups-list');
+      const targetsBox = document.getElementById('targets-list');
+      const scannersBox = document.getElementById('scanners-list');
       const res = await fetch('/groups');
       const groups = await res.json();
 
@@ -76,47 +165,16 @@
       document.getElementById('summary-count').textContent =
         `Włączone grupy: ${runningCount} / ${groups.length}`;
 
-      if (!groups.length) {
-        box.innerHTML = '<div class="text-slate-400 text-sm">Brak kontenerów z etykietą <code>dast.managed=true</code>.</div>';
-        return;
-      }
+      const targets = groups.filter(g => g.role === 'target');
+      const scanners = groups.filter(g => g.role !== 'target');
 
-      box.innerHTML = groups.map(g => {
-        const active = g.containers.filter(c => c.status === 'running').length;
-        const rows = g.containers.map(c => `
-          <div class="flex items-center justify-between text-xs py-1.5 px-3 rounded bg-slate-950 border border-slate-800/80">
-            <span class="font-mono text-slate-200">${c.name}</span>
-            <span class="font-mono text-slate-500">${c.image}</span>
-            <span class="${c.status === 'running' ? 'text-emerald-400' : 'text-slate-500'} font-medium">${c.status}</span>
-          </div>
-        `).join('');
+      targetsBox.innerHTML = targets.length
+        ? targets.map(renderGroupCard).join('')
+        : '<div class="text-slate-400 text-sm">Brak aplikacji docelowych z etykietą <code>dast.managed=true</code>.</div>';
 
-        return `
-          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex flex-wrap items-center gap-2.5">
-                <span class="text-base font-semibold text-white">${g.group}</span>
-                ${roleBadge(g.role)}
-                ${stateBadge(g.state)}
-                <span class="text-xs text-slate-400">${active}/${g.containers.length} running</span>
-              </div>
-              <div class="flex gap-2">
-                <button onclick="controlGroup('${g.group}', 'start', this)" ${g.state === 'running' ? 'disabled' : ''}
-                  class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white transition">
-                  Włącz
-                </button>
-                <button onclick="controlGroup('${g.group}', 'stop', this)" ${g.state === 'stopped' ? 'disabled' : ''}
-                  class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-rose-600 hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-500 text-white transition">
-                  Wyłącz
-                </button>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5">
-              ${rows}
-            </div>
-          </div>
-        `;
-      }).join('');
+      scannersBox.innerHTML = scanners.length
+        ? scanners.map(renderGroupCard).join('')
+        : '<div class="text-slate-400 text-sm">Brak narzędzi z etykietą <code>dast.managed=true</code>.</div>';
     }
 
     loadGroups();

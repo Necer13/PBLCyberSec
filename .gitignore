@@ -1,1 +1,29 @@
-.idea
+# IDE i edytory
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# System operacyjny (Windows / macOS)
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python (panel/manager, crAPI-main)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Java / Gradle / Node (crAPI-main)
+.gradle/
+**/node_modules/
+
+!panel/reports/.gitkeep
+
+# Pliki tymczasowe i lokalne konfiguracje
+*.tmp
+*.bak
+.env.local

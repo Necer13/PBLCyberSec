@@ -1,0 +1,11 @@
+- Nikto v2.1.5/2.1.5
++ Target Host: target-dvwa
++ Target Port: 80
++ GET /: Cookie security created without the httponly flag
++ GET /: Cookie PHPSESSID created without the httponly flag
++ GET /: Retrieved x-powered-by header: PHP/8.6.0
++ GET /: The anti-clickjacking X-Frame-Options header is not present.
++ GET /robots.txt: Server leaks inodes via ETags, header found with file /robots.txt, fields: 0x1a 0x6608adbffed40 
++ GET //: File/dir '/' in robots.txt returned a non-forbidden or redirect HTTP code (302)
++ GET /robots.txt: "robots.txt" contains 1 entry which should be manually viewed.
++ GET /login.php: /login.php: Admin login page/section found.
