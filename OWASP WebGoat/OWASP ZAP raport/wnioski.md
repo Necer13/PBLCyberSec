@@ -1,0 +1,1 @@
+W ZAP najbardziej przydatny był podgląd żądań i odpowiedzi. Dzięki temu łatwiej było zrozumieć, skąd wziął się alert i co faktycznie pokazał test.

@@ -1,0 +1,1 @@
+Nuclei pomógł szybko wybrać te obszary WebGoat, którym warto poświęcić więcej czasu. Jego wyniki były dobrym punktem wyjścia do ręcznej weryfikacji.

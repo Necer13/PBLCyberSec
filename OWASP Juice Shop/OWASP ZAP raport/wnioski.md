@@ -1,0 +1,2 @@
+Skan Juice Shop w ZAP wykazał 12 typów alertów, w tym 2 wysokiego ryzyka. Jeden dotyczył możliwego SQL Injection, ale ZAP miał niską pewność tego wyniku. Drugi wskazywał potencjalnie podatną bibliotekę JavaScript. Skan wykazał też braki w nagłówkach bezpieczeństwa i ujawnianie szczegółów błędów serwera.
+Z 10 wybranych tematów z katalogu Juice Shop ZAP dał wskazówki dla 5. Ponieważ 99% wykrytych punktów końcowych korzystało z metody GET, skan objął głównie pobieranie danych. Operacje takie jak zmiana zawartości koszyka wymagają osobnego sprawdzenia.
