@@ -1,0 +1,194 @@
+networks:
+  dast-net:
+    name: dast-net
+    driver: bridge
+
+volumes:
+  reports-data:
+  dvwa-db-data:
+
+services:
+  panel:
+    build: ./manager
+    container_name: dast-panel
+    ports:
+      - "8000:8000"
+    networks:
+      - dast-net
+    volumes:
+      - ${PODMAN_SOCK:-/run/user/1000/podman/podman.sock}:/var/run/docker.sock
+      - ./reports:/reports:z
+    security_opt:
+      - label=disable
+    environment:
+      - TARGET_NETWORK=dast-net
+      - REPORTS_DIR=/reports
+    restart: unless-stopped
+
+  target-juice-shop:
+    image: docker.io/bkimminich/juice-shop:latest
+    container_name: target-juice-shop
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - dast-net
+    labels:
+      dast.managed: "true"
+      dast.group: "juice-shop"
+      dast.role: "target"
+      dast.target_url: "http://target-juice-shop:3000"
+      dast.public_url: "http://127.0.0.1:3000"
+      dast.config_url: "http://127.0.0.1:3000/#/score-board"
+      dast.config_label: "Score Board"
+    restart: "no"
+
+  target-dvwa-db:
+    image: docker.io/library/mariadb:10
+    container_name: target-dvwa-db
+    environment:
+      - MYSQL_ROOT_PASSWORD=dvwa
+      - MYSQL_DATABASE=dvwa
+      - MYSQL_USER=dvwa
+      - MYSQL_PASSWORD=p@ssw0rd
+    volumes:
+      - dvwa-db-data:/var/lib/mysql
+    networks:
+      - dast-net
+    labels:
+      dast.managed: "true"
+      dast.group: "dvwa"
+      dast.role: "target"
+      dast.start_order: "1"
+    restart: "no"
+
+  target-dvwa:
+    image: ghcr.io/digininja/dvwa:latest
+    container_name: target-dvwa
+    depends_on:
+      - target-dvwa-db
+    environment:
+      - DB_SERVER=target-dvwa-db
+    ports:
+      - "127.0.0.1:4280:80"
+    networks:
+      - dast-net
+    labels:
+      dast.managed: "true"
+      dast.group: "dvwa"
+      dast.role: "target"
+      dast.target_url: "http://target-dvwa:80"
+      dast.public_url: "http://127.0.0.1:4280"
+      dast.config_url: "http://127.0.0.1:4280/setup.php"
+      dast.config_label: "Setup / Reset DB"
+      dast.start_order: "2"
+    restart: "no"
+
+  target-webgoat:
+    image: docker.io/webgoat/webgoat:latest
+    container_name: target-webgoat
+    ports:
+      - "127.0.0.1:8081:8080"
+      - "127.0.0.1:9090:9090"
+    networks:
+      - dast-net
+    labels:
+      dast.managed: "true"
+      dast.group: "webgoat"
+      dast.role: "target"
+      dast.target_url: "http://target-webgoat:8080/WebGoat"
+      dast.public_url: "http://127.0.0.1:8081/WebGoat"
+      dast.config_url: "http://127.0.0.1:9090/WebWolf"
+      dast.config_label: "WebWolf"
+      dast.start_order: "1"
+    restart: "no"
+
+  target-pygoat:
+    image: docker.io/pygoat/pygoat:latest
+    container_name: target-pygoat
+    ports:
+      - "127.0.0.1:8001:8000"
+    networks:
+      - dast-net
+    labels:
+      dast.managed: "true"
+      dast.group: "pygoat"
+      dast.role: "target"
+      dast.target_url: "http://target-pygoat:8000"
+      dast.public_url: "http://127.0.0.1:8001"
+      dast.start_order: "1"
+    restart: "no"
+
+  scanner-nuclei:
+    image: docker.io/projectdiscovery/nuclei:latest
+    container_name: scanner-nuclei
+    entrypoint: ["sleep", "infinity"]
+    networks:
+      - dast-net
+    volumes:
+      - ./reports:/reports:z
+    labels:
+      dast.managed: "true"
+      dast.group: "nuclei"
+      dast.role: "scanner"
+      dast.test_id: "nuclei-cves-misconfig"
+      dast.test_label: "Nuclei — CVE, ekspozycje i błędne konfiguracje (Markdown index.md)"
+      dast.test_cmd: '["nuclei","-u","{target_url}","-tags","cve,exposure,misconfig","-me","{out_path}"]'
+      dast.test_ext: "dir"
+    restart: "no"
+
+  scanner-nikto:
+    image: docker.io/frapsoft/nikto:latest
+    container_name: scanner-nikto
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["tail -f /dev/null"]
+    networks:
+      - dast-net
+    volumes:
+      - ./reports:/reports:z
+    labels:
+      dast.managed: "true"
+      dast.group: "nikto"
+      dast.role: "scanner"
+      dast.test_id: "nikto-web-scan"
+      dast.test_label: "Nikto — skan podatności serwera WWW (HTML)"
+      dast.test_cmd: '["/usr/bin/nikto.pl","-h","{target_url}","-Format","htm","-output","{out_path}"]'
+      dast.test_ext: "html"
+    restart: "no"
+
+  scanner-zap:
+    image: docker.io/zaproxy/zap-stable:latest
+    container_name: scanner-zap
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["exec /zap/zap-webswing.sh"]
+    shm_size: "1g"
+    ports:
+      - "127.0.0.1:${ZAP_PORT:-8080}:8080"
+    networks:
+      - dast-net
+    volumes:
+      - ./reports:/reports:z
+      - ./api-specs:/zap/specs:z
+    labels:
+      dast.managed: "true"
+      dast.group: "zap"
+      dast.role: "scanner"
+    restart: "no"
+
+  scanner-wapiti:
+    build: ./scanners/wapiti
+    container_name: scanner-wapiti
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["tail -f /dev/null"]
+    networks:
+      - dast-net
+    volumes:
+      - ./reports:/reports:z
+    labels:
+      dast.managed: "true"
+      dast.group: "wapiti"
+      dast.role: "scanner"
+      dast.test_id: "wapiti-web-scan"
+      dast.test_label: "Wapiti — skan black-box (SQLi, XSS, LFI, exec)"
+      dast.test_cmd: '["wapiti","-u","{target_url}","-f","json","-o","{out_path}","--flush-session"]'
+      dast.test_ext: "json"
+    restart: "no"

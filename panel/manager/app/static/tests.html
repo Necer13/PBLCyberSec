@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Testy i raporty — DAST Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    .md-body h1, .md-body h2, .md-body h3, .md-body h4 {
+      color: #f8fafc;
+      font-weight: 600;
+      margin-top: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .md-body h3 { font-size: 1rem; color: #34d399; }
+    .md-body p { margin-bottom: 0.6rem; color: #cbd5e1; }
+    .md-body a { color: #38bdf8; text-decoration: underline; cursor: pointer; }
+    .md-body a:hover { color: #7dd3fc; }
+    .md-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+      font-size: 0.75rem;
+    }
+    .md-body th, .md-body td {
+      border: 1px solid #334155;
+      padding: 0.4rem 0.6rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .md-body th { background-color: #0f172a; color: #e2e8f0; }
+    .md-body tr:nth-child(even) td { background-color: rgba(15, 23, 42, 0.45); }
+    .md-body pre {
+      background-color: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 0.5rem;
+      padding: 0.75rem;
+      overflow-x: auto;
+      font-size: 0.75rem;
+      margin: 0.6rem 0;
+      color: #e2e8f0;
+    }
+    .md-body code {
+      background-color: #1e293b;
+      padding: 0.1rem 0.3rem;
+      border-radius: 0.25rem;
+      font-size: 0.75rem;
+    }
+    .md-body pre code { background-color: transparent; padding: 0; }
+    .md-body hr { border-color: #334155; margin: 0.75rem 0; }
+    .md-body ul { list-style: disc; padding-left: 1.25rem; margin-bottom: 0.6rem; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <div class="max-w-7xl mx-auto px-6 py-8 space-y-6">
+
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
+      <div class="space-y-1">
+        <h1 class="text-2xl font-bold tracking-tight text-white">DAST & AI Lab — Testy</h1>
+        <nav class="flex items-center gap-4 text-sm">
+          <a href="/" class="text-slate-400 hover:text-white transition">Kontenery (Start/Stop)</a>
+          <a href="/tests" class="text-emerald-400 font-semibold border-b-2 border-emerald-400 pb-0.5">Testy i raporty</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="refreshAll()" class="px-3 py-1.5 text-sm bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700 transition">
+          Odśwież aktywne
+        </button>
+      </div>
+    </header>
+
+    <!-- Aktywne testy (na żywo) -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-lg font-semibold text-slate-200">Aktywne testy (na żywo)</h2>
+          <span id="active-count-badge" class="px-2 py-0.5 text-xs rounded-full bg-slate-800 text-slate-400 border border-slate-700">0</span>
+        </div>
+        <span class="text-xs text-slate-400">Automatyczna blokada równoległego skanowania tej samej aplikacji (odświeżanie co 2 s)</span>
+      </div>
+      <div id="active-scans-box" class="space-y-2">
+        <div class="text-xs text-slate-400 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2.5">
+          Brak aktywnych testów — wszystkie aplikacje są wolne.
+        </div>
+      </div>
+
+      <!-- Konsola skanu na żywo -->
+      <div id="live-console-panel" class="hidden mt-3 bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-slate-900/90 border-b border-slate-800 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="live-console-status" class="px-2 py-0.5 text-[10px] uppercase rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">TRWA</span>
+            <span id="live-console-title" class="font-mono text-slate-200 truncate">Konsola na żywo</span>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <label class="flex items-center gap-1.5 text-slate-300 cursor-pointer select-none">
+              <input id="live-console-autoscroll" type="checkbox" checked class="accent-emerald-500" />
+              Auto-scroll
+            </label>
+            <button type="button" onclick="closeLiveConsole()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">
+              Zamknij
+            </button>
+          </div>
+        </div>
+        <pre id="live-console-output" class="bg-black text-emerald-300 font-mono text-[11px] leading-relaxed p-3 h-64 overflow-auto whitespace-pre-wrap">Oczekiwanie na wyjście skanera...</pre>
+      </div>
+    </section>
+
+    <!-- Formularz uruchomienia + logi -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="space-y-4">
+        <h2 class="text-lg font-semibold text-slate-200">Wybór testu (tylko włączone kontenery)</h2>
+
+        <form id="test-form" class="space-y-4">
+          <div>
+            <label for="target-select" class="block text-xs text-slate-400 mb-1">Włączona aplikacja docelowa</label>
+            <select id="target-select"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+            </select>
+            <div id="target-quick-links" class="hidden flex flex-wrap items-center gap-2 mt-2 text-xs"></div>
+          </div>
+
+          <div>
+            <label for="scanner-select" class="block text-xs text-slate-400 mb-1">Włączone narzędzie</label>
+            <select id="scanner-select"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+            </select>
+          </div>
+
+          <div>
+            <label for="test-select" class="block text-xs text-slate-400 mb-1">Test dostępny dla wybranego narzędzia</label>
+            <select id="test-select"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
+            </select>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="auth-header-input" class="block text-xs text-slate-400">Nagłówek sesji / autoryzacji (opcjonalnie)</label>
+              <button type="button" onclick="clearAuthHeader()" class="text-[11px] text-slate-400 hover:text-white">Wyczyść</button>
+            </div>
+            <input id="auth-header-input" type="text"
+              placeholder="np. PHPSESSID=...; security=low   lub   Bearer eyJ..."
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-emerald-500" />
+            <p class="text-[11px] text-slate-500 mt-1">
+              Zostaw puste dla skanu bez logowania. Wklej samo ciasteczko albo nagłówek <code>Cookie: ...</code> / <code>Authorization: Bearer ...</code> (zapamiętywane per aplikacja).
+            </p>
+          </div>
+
+          <div id="lock-warning" class="hidden text-xs bg-amber-500/10 text-amber-300 border border-amber-500/30 rounded-lg px-3 py-2"></div>
+
+          <button id="run-btn" type="submit"
+            class="w-full py-2 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-medium rounded-lg text-sm transition">
+            Uruchom test
+          </button>
+        </form>
+      </div>
+
+      <div class="flex flex-col">
+        <div class="text-xs text-slate-400 mb-1">Wynik ostatniego uruchomienia</div>
+        <pre id="test-logs" class="flex-1 bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-slate-300 min-h-[220px] max-h-72 overflow-auto whitespace-pre-wrap">Jeśli jakaś lista jest pusta, włącz odpowiedni kontener na stronie głównej (/).</pre>
+      </div>
+    </section>
+
+    <!-- Eksplorator raportów (styl VS Code) + czytelny podgląd -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-semibold text-slate-200">Raporty (podział na narzędzia)</h2>
+        <button onclick="loadReports()" class="px-2.5 py-1 text-xs bg-slate-800 hover:bg-slate-700 rounded border border-slate-700 text-slate-200">
+          Odśwież drzewo
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Lewy panel: drzewo katalogów -->
+        <div id="reports-tree"
+          class="lg:col-span-4 bg-slate-950 border border-slate-800 rounded-lg p-2.5 max-h-[600px] overflow-y-auto text-xs space-y-1">
+          <div class="p-2 text-slate-500">Ładowanie drzewa raportów...</div>
+        </div>
+
+        <!-- Prawy panel: czytelny podgląd -->
+        <div class="lg:col-span-8 flex flex-col bg-slate-950 border border-slate-800 rounded-lg overflow-hidden min-h-[420px] max-h-[600px]">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-slate-900/90 border-b border-slate-800 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <button id="back-index-btn" onclick="openParentIndex()" class="hidden px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 hover:bg-sky-500/30 shrink-0">
+                ← Wróć do index.md
+              </button>
+              <span id="preview-title" class="font-mono text-emerald-400 truncate">Wybierz raport z drzewa po lewej</span>
+            </div>
+            <div id="preview-controls" class="hidden items-center gap-2 shrink-0">
+              <button id="toggle-raw-btn" onclick="toggleRawMode()"
+                class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">
+                Surowy
+              </button>
+              <a id="open-tab-link" href="#" target="_blank"
+                class="px-2 py-0.5 rounded bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300">
+                Otwórz w nowej karcie
+              </a>
+            </div>
+          </div>
+
+          <div id="report-viewer" class="flex-1 overflow-auto p-4 text-xs text-slate-300">
+            <div class="text-slate-500">Kliknij folder narzędzia po lewej, aby rozwinąć raporty, lub wybierz dowolny plik.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    let targetsCache = [];
+    let scannersCache = [];
+    let activeScansCache = [];
+    let isSubmitting = false;
+
+    let reportsTree = [];
+    const expandedDirs = new Set();
+    let currentReportPath = null;
+    let currentReportText = '';
+    let isRawMode = false;
+    let dirLookup = new Map();
+    let liveConsoleScanner = null;
+
+    function formatElapsed(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderActiveScans() {
+      const box = document.getElementById('active-scans-box');
+      const badge = document.getElementById('active-count-badge');
+      badge.textContent = String(activeScansCache.length);
+
+      if (activeScansCache.length) {
+        badge.className = 'px-2 py-0.5 text-xs rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+        box.innerHTML = activeScansCache.map(s => `
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950 border border-amber-500/30 rounded-lg px-3.5 py-2.5 text-xs">
+            <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+              <span class="font-semibold text-sky-300">${escapeHtml(s.target_group)}</span>
+              <span class="px-1.5 py-0.5 text-[10px] uppercase rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">ZABLOKOWANA</span>
+              <span class="text-slate-500">przez</span>
+              <span class="font-mono text-purple-300">${escapeHtml(s.scanner_container)}</span>
+              <span class="text-slate-400 truncate">${escapeHtml(s.test_label)}</span>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="font-mono text-slate-400 hidden sm:inline">${escapeHtml(s.filename)}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-emerald-400">${formatElapsed(s.elapsed_seconds)}</span>
+              <button type="button" onclick="openLiveConsole('${escapeHtml(s.scanner_container)}')"
+                class="px-2.5 py-1 rounded bg-sky-600/25 hover:bg-sky-600/40 text-sky-300 border border-sky-500/30 transition">
+                Konsola na żywo
+              </button>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        badge.className = 'px-2 py-0.5 text-xs rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+        box.innerHTML = `
+          <div class="text-xs text-slate-400 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2.5">
+            Brak aktywnych testów — wszystkie aplikacje są wolne.
+          </div>
+        `;
+      }
+    }
+
+    function renderTargetAndScannerOptions() {
+      const targetSelect = document.getElementById('target-select');
+      const scannerSelect = document.getElementById('scanner-select');
+      const prevTarget = targetSelect.value;
+      const prevScanner = scannerSelect.value;
+
+      if (targetsCache.length) {
+        targetSelect.innerHTML = targetsCache.map(t => {
+          const busy = activeScansCache.find(s => s.target_group === t.group);
+          const suffix = busy ? ` [ZAJĘTA: ${busy.scanner_container}]` : '';
+          return `<option value="${escapeHtml(t.group)}">${escapeHtml(t.group)} (${escapeHtml(t.url)})${escapeHtml(suffix)}</option>`;
+        }).join('');
+        if (targetsCache.some(t => t.group === prevTarget)) {
+          targetSelect.value = prevTarget;
+        }
+      } else {
+        targetSelect.innerHTML = '<option value="">Brak włączonych aplikacji docelowych</option>';
+      }
+
+      if (scannersCache.length) {
+        scannerSelect.innerHTML = scannersCache.map(s => {
+          const busy = activeScansCache.find(a => a.scanner_container === s.container);
+          const suffix = busy ? ` [PRACUJE: ${busy.target_group}]` : '';
+          return `<option value="${escapeHtml(s.container)}">${escapeHtml(s.container)} [grupa: ${escapeHtml(s.group)}]${escapeHtml(suffix)}</option>`;
+        }).join('');
+        if (scannersCache.some(s => s.container === prevScanner)) {
+          scannerSelect.value = prevScanner;
+        }
+      } else {
+        scannerSelect.innerHTML = '<option value="">Brak włączonych narzędzi</option>';
+      }
+
+      renderTestsForSelectedScanner();
+      renderTargetQuickLinks();
+      if (prevTarget !== targetSelect.value) {
+        loadSavedAuthHeader();
+      }
+      updateRunAvailability();
+    }
+
+    function renderTargetQuickLinks() {
+      const box = document.getElementById('target-quick-links');
+      const targetGroup = document.getElementById('target-select').value;
+      const target = targetsCache.find(t => t.group === targetGroup);
+      if (!target || (!target.public_url && !target.config_url)) {
+        box.innerHTML = '';
+        box.classList.add('hidden');
+        return;
+      }
+      const links = [];
+      if (target.public_url) {
+        links.push(`
+          <a href="${escapeHtml(target.public_url)}" target="_blank" rel="noopener noreferrer"
+            class="px-2.5 py-1 rounded bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 transition">
+            Przejdź do strony ↗
+          </a>
+        `);
+      }
+      if (target.config_url) {
+        links.push(`
+          <a href="${escapeHtml(target.config_url)}" target="_blank" rel="noopener noreferrer"
+            class="px-2.5 py-1 rounded bg-amber-600/20 hover:bg-amber-600/35 text-amber-300 border border-amber-500/30 transition">
+            ${escapeHtml(target.config_label || 'Konfiguracja')} ↗
+          </a>
+        `);
+      }
+      box.innerHTML = links.join('');
+      box.classList.remove('hidden');
+    }
+
+    function loadSavedAuthHeader() {
+      const targetGroup = document.getElementById('target-select').value;
+      const input = document.getElementById('auth-header-input');
+      if (!targetGroup) {
+        input.value = '';
+        return;
+      }
+      try {
+        input.value = localStorage.getItem(`dast_auth_${targetGroup}`) || '';
+      } catch (_) {}
+    }
+
+    function saveAuthHeader() {
+      const targetGroup = document.getElementById('target-select').value;
+      if (!targetGroup) return;
+      const val = document.getElementById('auth-header-input').value;
+      try {
+        if (val.trim()) {
+          localStorage.setItem(`dast_auth_${targetGroup}`, val.trim());
+        } else {
+          localStorage.removeItem(`dast_auth_${targetGroup}`);
+        }
+      } catch (_) {}
+    }
+
+    function clearAuthHeader() {
+      document.getElementById('auth-header-input').value = '';
+      saveAuthHeader();
+    }
+
+    function renderTestsForSelectedScanner() {
+      const scannerName = document.getElementById('scanner-select').value;
+      const testSelect = document.getElementById('test-select');
+      const prevTest = testSelect.value;
+      const scanner = scannersCache.find(s => s.container === scannerName);
+
+      if (!scanner || !scanner.tests.length) {
+        testSelect.innerHTML = '<option value="">Brak zdefiniowanych testów dla wybranego narzędzia</option>';
+        return;
+      }
+
+      testSelect.innerHTML = scanner.tests
+        .map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.label)}</option>`)
+        .join('');
+      if (scanner.tests.some(t => t.id === prevTest)) {
+        testSelect.value = prevTest;
+      }
+    }
+
+    function updateRunAvailability() {
+      const targetGroup = document.getElementById('target-select').value;
+      const scannerContainer = document.getElementById('scanner-select').value;
+      const testId = document.getElementById('test-select').value;
+      const runBtn = document.getElementById('run-btn');
+      const warning = document.getElementById('lock-warning');
+
+      const busyTarget = activeScansCache.find(s => s.target_group === targetGroup);
+      const busyScanner = activeScansCache.find(s => s.scanner_container === scannerContainer);
+
+      const reasons = [];
+      if (busyTarget) {
+        reasons.push(`Aplikacja "${targetGroup}" jest aktualnie skanowana przez ${busyTarget.scanner_container} (${busyTarget.test_label}).`);
+      }
+      if (busyScanner && (!busyTarget || busyScanner.scanner_container !== busyTarget.scanner_container)) {
+        reasons.push(`Skaner "${scannerContainer}" wykonuje już test na aplikacji "${busyScanner.target_group}".`);
+      }
+
+      if (reasons.length) {
+        warning.textContent = reasons.join(' ');
+        warning.classList.remove('hidden');
+      } else {
+        warning.textContent = '';
+        warning.classList.add('hidden');
+      }
+
+      const hasSelections = Boolean(targetGroup && scannerContainer && testId);
+      runBtn.disabled = isSubmitting || !hasSelections || reasons.length > 0;
+    }
+
+    async function loadRunningOptions() {
+      const res = await fetch('/tests/running-options');
+      const data = await res.json();
+
+      targetsCache = data.targets || [];
+      scannersCache = data.scanners || [];
+      activeScansCache = data.active_scans || [];
+
+      renderActiveScans();
+      renderTargetAndScannerOptions();
+      restoreSessionUiState();
+    }
+
+    function restoreSessionUiState() {
+      try {
+        const savedTarget = sessionStorage.getItem('dast_selected_target');
+        const savedScanner = sessionStorage.getItem('dast_selected_scanner');
+        const savedTest = sessionStorage.getItem('dast_selected_test');
+        const targetSelect = document.getElementById('target-select');
+        const scannerSelect = document.getElementById('scanner-select');
+        const testSelect = document.getElementById('test-select');
+
+        if (savedTarget && targetsCache.some(t => t.group === savedTarget)) {
+          targetSelect.value = savedTarget;
+          renderTargetQuickLinks();
+          loadSavedAuthHeader();
+        }
+        if (savedScanner && scannersCache.some(s => s.container === savedScanner)) {
+          scannerSelect.value = savedScanner;
+          renderTestsForSelectedScanner();
+        }
+        if (savedTest && Array.from(testSelect.options).some(o => o.value === savedTest)) {
+          testSelect.value = savedTest;
+        }
+        updateRunAvailability();
+
+        const logsEl = document.getElementById('test-logs');
+        const consoleOpenPref = sessionStorage.getItem('dast_live_console_open');
+        const savedConsoleScanner = sessionStorage.getItem('dast_live_console_scanner');
+
+        if (activeScansCache.length > 0) {
+          const active = activeScansCache.find(s => s.scanner_container === savedConsoleScanner) || activeScansCache[0];
+          if (!liveConsoleScanner && consoleOpenPref !== '0') {
+            openLiveConsole(active.scanner_container);
+          }
+          if (!isSubmitting) {
+            logsEl.textContent = `Trwa test w tle: ${active.scanner_container} -> ${active.target_group} (${active.test_label})\nPlik docelowy: ${active.filename}\nPodgląd wyjścia na żywo jest widoczny w panelu "Konsola skanu na żywo".`;
+          }
+        } else {
+          if (!liveConsoleScanner && consoleOpenPref === '1' && savedConsoleScanner) {
+            openLiveConsole(savedConsoleScanner);
+          }
+          const savedLog = sessionStorage.getItem('dast_last_test_log');
+          if (savedLog && !isSubmitting) {
+            logsEl.textContent = savedLog;
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function loadActiveScans() {
+      try {
+        const prevCount = activeScansCache.length;
+        const res = await fetch('/tests/active');
+        if (!res.ok) return;
+        const data = await res.json();
+        activeScansCache = data.active_scans || [];
+        renderActiveScans();
+        renderTargetAndScannerOptions();
+        if (activeScansCache.length > 0 && !liveConsoleScanner) {
+          try {
+            if (sessionStorage.getItem('dast_live_console_open') !== '0') {
+              openLiveConsole(activeScansCache[0].scanner_container);
+            }
+          } catch (_) {}
+        }
+        if (prevCount > 0 && activeScansCache.length < prevCount) {
+          await loadReports();
+        }
+      } catch (_) {}
+    }
+
+    document.getElementById('target-select').addEventListener('change', () => {
+      try { sessionStorage.setItem('dast_selected_target', document.getElementById('target-select').value); } catch (_) {}
+      renderTargetQuickLinks();
+      loadSavedAuthHeader();
+      updateRunAvailability();
+    });
+    document.getElementById('auth-header-input').addEventListener('input', saveAuthHeader);
+    document.getElementById('scanner-select').addEventListener('change', () => {
+      try { sessionStorage.setItem('dast_selected_scanner', document.getElementById('scanner-select').value); } catch (_) {}
+      renderTestsForSelectedScanner();
+      updateRunAvailability();
+    });
+    document.getElementById('test-select').addEventListener('change', () => {
+      try { sessionStorage.setItem('dast_selected_test', document.getElementById('test-select').value); } catch (_) {}
+      updateRunAvailability();
+    });
+
+    function indexDirs(nodes) {
+      for (const n of nodes) {
+        if (n.type === 'dir') {
+          dirLookup.set(n.path, n);
+          if (n.children) indexDirs(n.children);
+        }
+      }
+    }
+
+    function countFiles(node) {
+      if (node.type === 'file') return 1;
+      return (node.children || []).reduce((acc, c) => acc + countFiles(c), 0);
+    }
+
+    function renderTreeNodes(nodes, depth = 0) {
+      return nodes.map(n => {
+        const pad = depth * 14 + 6;
+        if (n.type === 'dir') {
+          const isOpen = expandedDirs.has(n.path);
+          const caret = isOpen ? '▾' : '▸';
+          const count = countFiles(n);
+          const badge = n.has_index_md
+            ? '<span class="ml-1.5 px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-400 text-[10px]">index.md</span>'
+            : `<span class="ml-auto text-[10px] text-slate-500">${count}</span>`;
+          const childrenHtml = isOpen && n.children
+            ? `<div class="space-y-0.5">${renderTreeNodes(n.children, depth + 1)}</div>`
+            : '';
+          return `
+            <div>
+              <button type="button" data-dir-path="${escapeHtml(n.path)}"
+                class="tree-dir-btn w-full flex items-center gap-1.5 py-1 pr-2 rounded hover:bg-slate-900 text-left transition ${depth === 0 ? 'font-semibold text-slate-100' : 'text-slate-300'}"
+                style="padding-left: ${pad}px">
+                <span class="text-slate-500 w-3 text-center">${caret}</span>
+                <span class="${depth === 0 ? 'text-amber-400' : 'text-sky-400'}">📁</span>
+                <span class="truncate">${escapeHtml(n.name)}</span>
+                ${badge}
+              </button>
+              ${childrenHtml}
+            </div>
+          `;
+        }
+        const active = currentReportPath === n.path;
+        const icon = n.ext === '.md' ? '📝' : (n.ext === '.html' || n.ext === '.htm' ? '🌐' : (n.ext === '.json' || n.ext === '.jsonl' ? '📊' : '📄'));
+        return `
+          <button type="button" data-file-path="${escapeHtml(n.path)}"
+            class="tree-file-btn w-full flex items-center justify-between gap-2 py-1 pr-2 rounded text-left transition ${active ? 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/30' : 'text-slate-300 hover:bg-slate-900'}"
+            style="padding-left: ${pad + 14}px">
+            <span class="flex items-center gap-1.5 min-w-0">
+              <span class="shrink-0">${icon}</span>
+              <span class="font-mono truncate">${escapeHtml(n.name)}</span>
+            </span>
+            <span class="text-[10px] text-slate-500 shrink-0">${(n.size_bytes / 1024).toFixed(1)} KB</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderReportsTree() {
+      const container = document.getElementById('reports-tree');
+      if (!reportsTree.length) {
+        container.innerHTML = '<div class="p-2 text-slate-500">Brak wygenerowanych raportów.</div>';
+        return;
+      }
+      container.innerHTML = renderTreeNodes(reportsTree, 0);
+
+      container.querySelectorAll('.tree-dir-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const dirPath = btn.dataset.dirPath;
+          const node = dirLookup.get(dirPath);
+          if (expandedDirs.has(dirPath)) {
+            expandedDirs.delete(dirPath);
+          } else {
+            expandedDirs.add(dirPath);
+            if (node && node.has_index_md) {
+              openReport(`${dirPath}/index.md`);
+              return;
+            }
+          }
+          renderReportsTree();
+        });
+      });
+
+      container.querySelectorAll('.tree-file-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openReport(btn.dataset.filePath);
+        });
+      });
+    }
+
+    async function loadReports() {
+      const res = await fetch('/reports');
+      const data = await res.json();
+      reportsTree = data.tree || [];
+      dirLookup = new Map();
+      indexDirs(reportsTree);
+
+      if (expandedDirs.size === 0) {
+        for (const top of reportsTree) {
+          if (top.type === 'dir' && top.path !== '__legacy__') {
+            expandedDirs.add(top.path);
+          }
+        }
+      }
+      renderReportsTree();
+    }
+
+    function encodePathSegments(path) {
+      return path.split('/').map(encodeURIComponent).join('/');
+    }
+
+    function severityBadge(sev) {
+      const s = String(sev || 'info').toLowerCase();
+      const map = {
+        critical: 'bg-rose-600/30 text-rose-300 border-rose-500/40',
+        high: 'bg-red-500/20 text-red-300 border-red-500/40',
+        medium: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+        low: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+        info: 'bg-slate-700/40 text-slate-300 border-slate-600/40',
+      };
+      const cls = map[s] || map.info;
+      return `<span class="px-2 py-0.5 text-[10px] uppercase font-semibold rounded border ${cls}">${escapeHtml(s)}</span>`;
+    }
+
+    function renderNucleiJsonl(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const items = [];
+      for (const line of lines) {
+        try { items.push(JSON.parse(line)); } catch (_) {}
+      }
+      if (!items.length) {
+        return '<div class="text-slate-400">Brak znalezisk w tym raporcie Nuclei (0 trafień).</div>';
+      }
+
+      const counts = { critical: 0, high: 0, medium: 0, low: 0, info: 0 };
+      for (const it of items) {
+        const s = String(it.info?.severity || 'info').toLowerCase();
+        counts[s] = (counts[s] || 0) + 1;
+      }
+
+      const summaryHtml = Object.entries(counts)
+        .filter(([, v]) => v > 0)
+        .map(([k, v]) => `<div class="flex items-center gap-1.5">${severityBadge(k)} <span class="font-mono text-slate-200">${v}</span></div>`)
+        .join('');
+
+      const rowsHtml = items.map(it => {
+        const name = it.info?.name || it['template-id'] || 'Finding';
+        const sev = it.info?.severity || 'info';
+        const matched = it['matched-at'] || it.host || '';
+        const desc = it.info?.description || '';
+        const curl = it['curl-command'] || '';
+        return `
+          <details class="bg-slate-900 border border-slate-800 rounded-lg p-3">
+            <summary class="cursor-pointer flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                ${severityBadge(sev)}
+                <span class="font-semibold text-slate-100">${escapeHtml(name)}</span>
+                <span class="font-mono text-[11px] text-slate-400 truncate">${escapeHtml(it['template-id'] || '')}</span>
+              </div>
+              <span class="font-mono text-[11px] text-sky-300 truncate">${escapeHtml(matched)}</span>
+            </summary>
+            <div class="mt-3 pt-2 border-t border-slate-800 space-y-2 text-xs">
+              ${desc ? `<p class="text-slate-300">${escapeHtml(desc)}</p>` : ''}
+              ${curl ? `<pre class="bg-slate-950 border border-slate-800 rounded p-2 overflow-x-auto text-[11px] text-emerald-300">${escapeHtml(curl)}</pre>` : ''}
+            </div>
+          </details>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center gap-4 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2">
+            <span class="text-slate-400">Łącznie trafień: <strong class="text-white">${items.length}</strong></span>
+            ${summaryHtml}
+          </div>
+          <div class="space-y-2">${rowsHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderWapitiOrJson(text) {
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (_) {
+        return `<pre class="whitespace-pre-wrap">${escapeHtml(text)}</pre>`;
+      }
+
+      if (data && (data.vulnerabilities || data.anomalies || data.infos)) {
+        const sections = [
+          { title: 'Podatności (Vulnerabilities)', map: data.vulnerabilities || {}, badge: 'high' },
+          { title: 'Anomalie (Anomalies)', map: data.anomalies || {}, badge: 'medium' },
+          { title: 'Informacje (Infos)', map: data.infos || {}, badge: 'info' },
+        ];
+        const blocks = [];
+        for (const sec of sections) {
+          const entries = Object.entries(sec.map).filter(([, arr]) => Array.isArray(arr) && arr.length > 0);
+          if (!entries.length) continue;
+          const cards = entries.map(([cat, arr]) => {
+            const list = arr.map(item => `
+              <div class="bg-slate-950 border border-slate-800 rounded p-2.5 space-y-1">
+                <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                  <span class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">${escapeHtml(item.method || 'GET')}</span>
+                  <span class="text-slate-200">${escapeHtml(item.path || '')}</span>
+                  ${item.parameter ? `<span class="text-amber-300">param: ${escapeHtml(item.parameter)}</span>` : ''}
+                </div>
+                ${item.info ? `<div class="text-slate-300">${escapeHtml(item.info)}</div>` : ''}
+              </div>
+            `).join('');
+            return `
+              <details open class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-2">
+                <summary class="cursor-pointer flex items-center justify-between font-semibold text-slate-100">
+                  <span>${escapeHtml(cat)}</span>
+                  <span class="flex items-center gap-2">${severityBadge(sec.badge)} <span class="text-slate-400">${arr.length}</span></span>
+                </summary>
+                <div class="space-y-1.5 pt-1">${list}</div>
+              </details>
+            `;
+          }).join('');
+          blocks.push(`<div class="space-y-2"><h3 class="text-sm font-semibold text-slate-200">${sec.title}</h3>${cards}</div>`);
+        }
+        if (!blocks.length) {
+          return '<div class="text-slate-400">Wapiti nie wykryło żadnych podatności ani anomalii.</div>';
+        }
+        return `<div class="space-y-4">${blocks.join('')}</div>`;
+      }
+
+      return `<pre class="whitespace-pre-wrap">${escapeHtml(JSON.stringify(data, null, 2))}</pre>`;
+    }
+
+    function resolveRelativePath(baseFilePath, href) {
+      const cleanHref = href.split('#')[0].split('?')[0];
+      const parts = baseFilePath.split('/');
+      parts.pop();
+      for (const seg of cleanHref.split('/')) {
+        if (!seg || seg === '.') continue;
+        if (seg === '..') parts.pop();
+        else parts.push(seg);
+      }
+      return parts.join('/');
+    }
+
+    function renderCurrentReport() {
+      const viewer = document.getElementById('report-viewer');
+      const backBtn = document.getElementById('back-index-btn');
+      const toggleBtn = document.getElementById('toggle-raw-btn');
+      const openLink = document.getElementById('open-tab-link');
+      const controls = document.getElementById('preview-controls');
+
+      if (!currentReportPath) {
+        controls.classList.add('hidden');
+        backBtn.classList.add('hidden');
+        return;
+      }
+
+      controls.classList.remove('hidden');
+      controls.classList.add('flex');
+      openLink.href = `/reports/${encodePathSegments(currentReportPath)}`;
+      toggleBtn.textContent = isRawMode ? 'Widok czytelny' : 'Surowy';
+
+      const parts = currentReportPath.split('/');
+      const fileName = parts[parts.length - 1];
+      const parentDir = parts.slice(0, -1).join('/');
+      const parentNode = dirLookup.get(parentDir);
+      if (parentNode && parentNode.has_index_md && fileName.toLowerCase() !== 'index.md') {
+        backBtn.classList.remove('hidden');
+      } else {
+        backBtn.classList.add('hidden');
+      }
+
+      const lower = currentReportPath.toLowerCase();
+      if (isRawMode) {
+        viewer.innerHTML = `<pre class="whitespace-pre-wrap font-mono text-xs text-slate-200">${escapeHtml(currentReportText)}</pre>`;
+        return;
+      }
+
+      if (lower.endsWith('.html') || lower.endsWith('.htm')) {
+        viewer.innerHTML = `<iframe src="/reports/${encodePathSegments(currentReportPath)}" class="w-full h-[500px] bg-white rounded border border-slate-800"></iframe>`;
+        return;
+      }
+
+      if (lower.endsWith('.md')) {
+        if (typeof marked !== 'undefined') {
+          viewer.innerHTML = `<div class="md-body">${marked.parse(currentReportText)}</div>`;
+          viewer.querySelectorAll('.md-body a').forEach(a => {
+            const href = a.getAttribute('href') || '';
+            if (!href.startsWith('http://') && !href.startsWith('https://')) {
+              a.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = resolveRelativePath(currentReportPath, href);
+                openReport(target);
+              });
+            } else {
+              a.setAttribute('target', '_blank');
+              a.setAttribute('rel', 'noopener noreferrer');
+            }
+          });
+        } else {
+          viewer.innerHTML = `<pre class="whitespace-pre-wrap">${escapeHtml(currentReportText)}</pre>`;
+        }
+        return;
+      }
+
+      if (lower.endsWith('.jsonl')) {
+        viewer.innerHTML = renderNucleiJsonl(currentReportText);
+        return;
+      }
+
+      if (lower.endsWith('.json')) {
+        viewer.innerHTML = renderWapitiOrJson(currentReportText);
+        return;
+      }
+
+      viewer.innerHTML = `<pre class="whitespace-pre-wrap font-mono text-xs text-slate-200">${escapeHtml(currentReportText)}</pre>`;
+    }
+
+    async function openReport(relPath) {
+      currentReportPath = relPath;
+      isRawMode = false;
+      document.getElementById('preview-title').textContent = relPath;
+      const viewer = document.getElementById('report-viewer');
+      viewer.innerHTML = '<div class="text-slate-400">Ładowanie raportu...</div>';
+
+      const parts = relPath.split('/');
+      let acc = '';
+      for (let i = 0; i < parts.length - 1; i++) {
+        acc = acc ? `${acc}/${parts[i]}` : parts[i];
+        expandedDirs.add(acc);
+      }
+      renderReportsTree();
+
+      const lower = relPath.toLowerCase();
+      if (lower.endsWith('.html') || lower.endsWith('.htm')) {
+        currentReportText = '';
+        const res = await fetch(`/reports/${encodePathSegments(relPath)}`);
+        currentReportText = await res.text();
+        renderCurrentReport();
+        return;
+      }
+
+      const res = await fetch(`/reports/${encodePathSegments(relPath)}`);
+      if (!res.ok) {
+        viewer.innerHTML = `<div class="text-rose-400">Nie udało się otworzyć pliku '${escapeHtml(relPath)}' (${res.status}).</div>`;
+        return;
+      }
+      currentReportText = await res.text();
+      renderCurrentReport();
+    }
+
+    function openParentIndex() {
+      if (!currentReportPath) return;
+      const parts = currentReportPath.split('/');
+      parts.pop();
+      if (parts.length) {
+        openReport(`${parts.join('/')}/index.md`);
+      }
+    }
+
+    function toggleRawMode() {
+      isRawMode = !isRawMode;
+      renderCurrentReport();
+    }
+
+    document.getElementById('test-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('run-btn');
+      const logs = document.getElementById('test-logs');
+      isSubmitting = true;
+      btn.disabled = true;
+      btn.textContent = 'Uruchamianie...';
+      logs.textContent = 'Wykonywanie testu...';
+
+      try {
+        const scannerVal = document.getElementById('scanner-select').value;
+        const runPromise = fetch('/tests/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            target_group: document.getElementById('target-select').value,
+            scanner_container: scannerVal,
+            test_id: document.getElementById('test-select').value,
+            auth_header: document.getElementById('auth-header-input').value.trim() || null
+          })
+        });
+        setTimeout(() => {
+          loadActiveScans();
+          openLiveConsole(scannerVal);
+        }, 300);
+        const res = await runPromise;
+        const data = await res.json();
+        if (!res.ok) {
+          logs.textContent = `BŁĄD (${res.status}): ${data.detail}`;
+        } else {
+          logs.textContent = `Exit code: ${data.exit_code}\nRaport: ${data.report_path}\n\n${data.logs_tail || '(brak stdout)'}`;
+          try { sessionStorage.setItem('dast_last_test_log', logs.textContent); } catch (_) {}
+          await loadReports();
+          await pollLiveConsole();
+        }
+      } catch (err) {
+        logs.textContent = `Błąd: ${err.message}`;
+      } finally {
+        isSubmitting = false;
+        btn.textContent = 'Uruchom test';
+        await loadRunningOptions();
+      }
+    });
+
+    function openLiveConsole(scannerName) {
+      if (!scannerName) return;
+      liveConsoleScanner = scannerName;
+      try {
+        sessionStorage.setItem('dast_live_console_scanner', scannerName);
+        sessionStorage.setItem('dast_live_console_open', '1');
+      } catch (_) {}
+      document.getElementById('live-console-panel').classList.remove('hidden');
+      document.getElementById('live-console-title').textContent = `${scannerName} — pobieranie logów...`;
+      pollLiveConsole();
+    }
+
+    function closeLiveConsole() {
+      liveConsoleScanner = null;
+      try {
+        sessionStorage.setItem('dast_live_console_open', '0');
+      } catch (_) {}
+      document.getElementById('live-console-panel').classList.add('hidden');
+    }
+
+    async function pollLiveConsole() {
+      if (!liveConsoleScanner) return;
+      try {
+        const res = await fetch(`/tests/active/${encodeURIComponent(liveConsoleScanner)}/logs`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const statusEl = document.getElementById('live-console-status');
+        const titleEl = document.getElementById('live-console-title');
+        const outEl = document.getElementById('live-console-output');
+        const autoScroll = document.getElementById('live-console-autoscroll').checked;
+
+        if (data.running) {
+          statusEl.textContent = `TRWA (${formatElapsed(data.elapsed_seconds)})`;
+          statusEl.className = 'px-2 py-0.5 text-[10px] uppercase rounded bg-amber-500/20 text-amber-300 border border-amber-500/30';
+        } else {
+          statusEl.textContent = `ZAKOŃCZONO (${formatElapsed(data.elapsed_seconds)})`;
+          statusEl.className = 'px-2 py-0.5 text-[10px] uppercase rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        }
+
+        titleEl.textContent = `${data.scanner_container} → ${data.target_group} (${data.test_label})`;
+        outEl.textContent = data.logs && data.logs.length
+          ? data.logs
+          : '(skaner jeszcze nie wypisał nic na konsolę — np. buduje indeks/czeka na odpowiedzi...)';
+
+        if (autoScroll) {
+          outEl.scrollTop = outEl.scrollHeight;
+        }
+      } catch (_) {}
+    }
+
+    async function refreshAll() {
+      await Promise.all([loadRunningOptions(), loadReports()]);
+    }
+
+    refreshAll();
+    setInterval(loadActiveScans, 2000);
+    setInterval(pollLiveConsole, 1500);
+  </script>
+</body>
+</html>
