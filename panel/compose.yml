@@ -172,7 +172,6 @@ services:
       dast.managed: "true"
       dast.group: "zap"
       dast.role: "scanner"
-      dast.public_url: "http://127.0.0.1:8000/zap/"
     restart: "no"
 
   scanner-wapiti:

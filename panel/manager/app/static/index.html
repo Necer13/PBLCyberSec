@@ -105,13 +105,14 @@
       `).join('');
 
       const isUp = g.state === 'running' || g.state === 'partial';
-      const openBtn = (isUp && g.public_url) ? `
+      const isTarget = g.role === 'target';
+      const openBtn = (isTarget && isUp && g.public_url) ? `
         <a href="${g.public_url}" target="_blank" rel="noopener noreferrer"
           class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 transition">
           Przejdź do strony ↗
         </a>
       ` : '';
-      const cfgBtn = (isUp && g.config_url) ? `
+      const cfgBtn = (isTarget && isUp && g.config_url) ? `
         <a href="${g.config_url}" target="_blank" rel="noopener noreferrer"
           class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-amber-600/20 hover:bg-amber-600/35 text-amber-300 border border-amber-500/30 transition">
           ${g.config_label || 'Konfiguracja'} ↗

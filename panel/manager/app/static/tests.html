@@ -433,6 +433,54 @@
 
       renderActiveScans();
       renderTargetAndScannerOptions();
+      restoreSessionUiState();
+    }
+
+    function restoreSessionUiState() {
+      try {
+        const savedTarget = sessionStorage.getItem('dast_selected_target');
+        const savedScanner = sessionStorage.getItem('dast_selected_scanner');
+        const savedTest = sessionStorage.getItem('dast_selected_test');
+        const targetSelect = document.getElementById('target-select');
+        const scannerSelect = document.getElementById('scanner-select');
+        const testSelect = document.getElementById('test-select');
+
+        if (savedTarget && targetsCache.some(t => t.group === savedTarget)) {
+          targetSelect.value = savedTarget;
+          renderTargetQuickLinks();
+          loadSavedAuthHeader();
+        }
+        if (savedScanner && scannersCache.some(s => s.container === savedScanner)) {
+          scannerSelect.value = savedScanner;
+          renderTestsForSelectedScanner();
+        }
+        if (savedTest && Array.from(testSelect.options).some(o => o.value === savedTest)) {
+          testSelect.value = savedTest;
+        }
+        updateRunAvailability();
+
+        const logsEl = document.getElementById('test-logs');
+        const consoleOpenPref = sessionStorage.getItem('dast_live_console_open');
+        const savedConsoleScanner = sessionStorage.getItem('dast_live_console_scanner');
+
+        if (activeScansCache.length > 0) {
+          const active = activeScansCache.find(s => s.scanner_container === savedConsoleScanner) || activeScansCache[0];
+          if (!liveConsoleScanner && consoleOpenPref !== '0') {
+            openLiveConsole(active.scanner_container);
+          }
+          if (!isSubmitting) {
+            logsEl.textContent = `Trwa test w tle: ${active.scanner_container} -> ${active.target_group} (${active.test_label})\nPlik docelowy: ${active.filename}\nPodgląd wyjścia na żywo jest widoczny w panelu "Konsola skanu na żywo".`;
+          }
+        } else {
+          if (!liveConsoleScanner && consoleOpenPref === '1' && savedConsoleScanner) {
+            openLiveConsole(savedConsoleScanner);
+          }
+          const savedLog = sessionStorage.getItem('dast_last_test_log');
+          if (savedLog && !isSubmitting) {
+            logsEl.textContent = savedLog;
+          }
+        }
+      } catch (_) {}
     }
 
     async function loadActiveScans() {
@@ -444,6 +492,13 @@
         activeScansCache = data.active_scans || [];
         renderActiveScans();
         renderTargetAndScannerOptions();
+        if (activeScansCache.length > 0 && !liveConsoleScanner) {
+          try {
+            if (sessionStorage.getItem('dast_live_console_open') !== '0') {
+              openLiveConsole(activeScansCache[0].scanner_container);
+            }
+          } catch (_) {}
+        }
         if (prevCount > 0 && activeScansCache.length < prevCount) {
           await loadReports();
         }
@@ -451,16 +506,21 @@
     }
 
     document.getElementById('target-select').addEventListener('change', () => {
+      try { sessionStorage.setItem('dast_selected_target', document.getElementById('target-select').value); } catch (_) {}
       renderTargetQuickLinks();
       loadSavedAuthHeader();
       updateRunAvailability();
     });
     document.getElementById('auth-header-input').addEventListener('input', saveAuthHeader);
     document.getElementById('scanner-select').addEventListener('change', () => {
+      try { sessionStorage.setItem('dast_selected_scanner', document.getElementById('scanner-select').value); } catch (_) {}
       renderTestsForSelectedScanner();
       updateRunAvailability();
     });
-    document.getElementById('test-select').addEventListener('change', updateRunAvailability);
+    document.getElementById('test-select').addEventListener('change', () => {
+      try { sessionStorage.setItem('dast_selected_test', document.getElementById('test-select').value); } catch (_) {}
+      updateRunAvailability();
+    });
 
     function indexDirs(nodes) {
       for (const n of nodes) {
@@ -855,6 +915,7 @@
           logs.textContent = `BŁĄD (${res.status}): ${data.detail}`;
         } else {
           logs.textContent = `Exit code: ${data.exit_code}\nRaport: ${data.report_path}\n\n${data.logs_tail || '(brak stdout)'}`;
+          try { sessionStorage.setItem('dast_last_test_log', logs.textContent); } catch (_) {}
           await loadReports();
           await pollLiveConsole();
         }
@@ -870,6 +931,10 @@
     function openLiveConsole(scannerName) {
       if (!scannerName) return;
       liveConsoleScanner = scannerName;
+      try {
+        sessionStorage.setItem('dast_live_console_scanner', scannerName);
+        sessionStorage.setItem('dast_live_console_open', '1');
+      } catch (_) {}
       document.getElementById('live-console-panel').classList.remove('hidden');
       document.getElementById('live-console-title').textContent = `${scannerName} — pobieranie logów...`;
       pollLiveConsole();
@@ -877,6 +942,9 @@
 
     function closeLiveConsole() {
       liveConsoleScanner = null;
+      try {
+        sessionStorage.setItem('dast_live_console_open', '0');
+      } catch (_) {}
       document.getElementById('live-console-panel').classList.add('hidden');
     }
 
