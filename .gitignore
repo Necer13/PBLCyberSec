@@ -21,9 +21,9 @@ venv/
 .gradle/
 **/node_modules/
 
-!panel/reports/.gitkeep
-
 # Pliki tymczasowe i lokalne konfiguracje
 *.tmp
 *.bak
 .env.local
+
+!panel/reports/.gitkeep
