@@ -1,0 +1,1 @@
+Nikto sprawdził się jako pierwszy krok. Pozwolił szybko ocenić konfigurację serwera i wskazał ustawienia, które warto sprawdzić dokładniej.
