@@ -21,7 +21,8 @@ venv/
 .gradle/
 **/node_modules/
 
-# Pliki tymczasowe i lokalne konfiguracje
+# Pliki tymczasowe i lokalne konfiguracje (sekrety API)
+panel/.env
 *.tmp
 *.bak
 .env.local

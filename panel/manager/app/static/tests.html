@@ -97,6 +97,10 @@
               <input id="live-console-autoscroll" type="checkbox" checked class="accent-emerald-500" />
               Auto-scroll
             </label>
+            <button id="live-console-stop-btn" type="button" onclick="stopActiveScan(liveConsoleScanner, this)"
+              class="hidden px-2 py-0.5 rounded bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/40 text-rose-300 transition">
+              Zatrzymaj test
+            </button>
             <button type="button" onclick="closeLiveConsole()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">
               Zamknij
             </button>
@@ -132,6 +136,37 @@
             <select id="test-select"
               class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500">
             </select>
+          </div>
+
+          <!-- Konfiguracja modelu LLM dla Strix (przełączanie OpenRouter / LM Studio w locie) -->
+          <div id="strix-llm-panel" class="hidden bg-slate-950 border border-purple-500/30 rounded-lg p-3 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-semibold text-purple-300">Model LLM dla Strix AI</span>
+              <span id="openrouter-key-badge" class="px-2 py-0.5 rounded text-[10px] border"></span>
+            </div>
+
+            <div>
+              <label for="llm-provider-select" class="block text-[11px] text-slate-400 mb-1">Dostawca API</label>
+              <select id="llm-provider-select"
+                class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-purple-500">
+                <option value="openrouter">OpenRouter.ai (klucz z panel/.env)</option>
+                <option value="lmstudio">LM Studio (lokalny serwer OpenAI-compatible)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="llm-model-input" class="block text-[11px] text-slate-400 mb-1">Model</label>
+              <input id="llm-model-input" type="text"
+                placeholder="np. openrouter/anthropic/claude-sonnet-4"
+                class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-purple-500" />
+            </div>
+
+            <div id="lmstudio-base-wrap" class="hidden">
+              <label for="llm-base-input" class="block text-[11px] text-slate-400 mb-1">Adres serwera LM Studio</label>
+              <input id="llm-base-input" type="text"
+                placeholder="http://host.containers.internal:1234/v1"
+                class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-purple-500" />
+            </div>
           </div>
 
           <div>
@@ -212,6 +247,7 @@
     let targetsCache = [];
     let scannersCache = [];
     let activeScansCache = [];
+    let llmDefaults = {};
     let isSubmitting = false;
 
     let reportsTree = [];
@@ -260,6 +296,10 @@
               <button type="button" onclick="openLiveConsole('${escapeHtml(s.scanner_container)}')"
                 class="px-2.5 py-1 rounded bg-sky-600/25 hover:bg-sky-600/40 text-sky-300 border border-sky-500/30 transition">
                 Konsola na żywo
+              </button>
+              <button type="button" onclick="stopActiveScan('${escapeHtml(s.scanner_container)}', this)"
+                class="px-2.5 py-1 rounded bg-rose-600/25 hover:bg-rose-600/40 text-rose-300 border border-rose-500/40 transition">
+                Zatrzymaj
               </button>
             </div>
           </div>
@@ -391,6 +431,73 @@
       if (scanner.tests.some(t => t.id === prevTest)) {
         testSelect.value = prevTest;
       }
+      renderStrixLlmPanel();
+    }
+
+    function renderStrixLlmPanel() {
+      const panel = document.getElementById('strix-llm-panel');
+      const scannerName = document.getElementById('scanner-select').value;
+      const scanner = scannersCache.find(s => s.container === scannerName);
+      if (!scanner || scanner.group !== 'strix') {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+
+      const badge = document.getElementById('openrouter-key-badge');
+      if (llmDefaults.openrouter_key_configured) {
+        badge.textContent = 'Klucz OpenRouter: OK (panel/.env)';
+        badge.className = 'px-2 py-0.5 rounded text-[10px] border bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+      } else {
+        badge.textContent = 'Brak klucza w panel/.env';
+        badge.className = 'px-2 py-0.5 rounded text-[10px] border bg-rose-500/15 text-rose-300 border-rose-500/30';
+      }
+
+      const providerSel = document.getElementById('llm-provider-select');
+      const modelInput = document.getElementById('llm-model-input');
+      const baseWrap = document.getElementById('lmstudio-base-wrap');
+      const baseInput = document.getElementById('llm-base-input');
+
+      if (!providerSel.dataset.initialized) {
+        try {
+          const savedProv = localStorage.getItem('dast_strix_provider');
+          if (savedProv === 'openrouter' || savedProv === 'lmstudio') {
+            providerSel.value = savedProv;
+          }
+        } catch (_) {}
+        providerSel.dataset.initialized = '1';
+      }
+
+      const provider = providerSel.value;
+      if (provider === 'lmstudio') {
+        baseWrap.classList.remove('hidden');
+        modelInput.placeholder = 'np. qwen2.5-14b-instruct';
+        try {
+          modelInput.value = localStorage.getItem('dast_strix_lm_model') || llmDefaults.default_lmstudio_model || '';
+          baseInput.value = localStorage.getItem('dast_strix_lm_base') || llmDefaults.default_lmstudio_base || 'http://host.containers.internal:1234/v1';
+        } catch (_) {}
+      } else {
+        baseWrap.classList.add('hidden');
+        modelInput.placeholder = 'np. openrouter/anthropic/claude-sonnet-4';
+        try {
+          modelInput.value = localStorage.getItem('dast_strix_or_model') || llmDefaults.default_openrouter_model || 'openrouter/anthropic/claude-sonnet-4';
+        } catch (_) {}
+      }
+    }
+
+    function saveStrixLlmInputs() {
+      const provider = document.getElementById('llm-provider-select').value;
+      const model = document.getElementById('llm-model-input').value.trim();
+      const base = document.getElementById('llm-base-input').value.trim();
+      try {
+        localStorage.setItem('dast_strix_provider', provider);
+        if (provider === 'lmstudio') {
+          localStorage.setItem('dast_strix_lm_model', model);
+          localStorage.setItem('dast_strix_lm_base', base);
+        } else {
+          localStorage.setItem('dast_strix_or_model', model);
+        }
+      } catch (_) {}
     }
 
     function updateRunAvailability() {
@@ -430,6 +537,7 @@
       targetsCache = data.targets || [];
       scannersCache = data.scanners || [];
       activeScansCache = data.active_scans || [];
+      llmDefaults = data.llm_defaults || {};
 
       renderActiveScans();
       renderTargetAndScannerOptions();
@@ -521,6 +629,12 @@
       try { sessionStorage.setItem('dast_selected_test', document.getElementById('test-select').value); } catch (_) {}
       updateRunAvailability();
     });
+    document.getElementById('llm-provider-select').addEventListener('change', () => {
+      try { localStorage.setItem('dast_strix_provider', document.getElementById('llm-provider-select').value); } catch (_) {}
+      renderStrixLlmPanel();
+    });
+    document.getElementById('llm-model-input').addEventListener('input', saveStrixLlmInputs);
+    document.getElementById('llm-base-input').addEventListener('input', saveStrixLlmInputs);
 
     function indexDirs(nodes) {
       for (const n of nodes) {
@@ -895,15 +1009,22 @@
 
       try {
         const scannerVal = document.getElementById('scanner-select').value;
+        const selectedScanner = scannersCache.find(s => s.container === scannerVal);
+        const payload = {
+          target_group: document.getElementById('target-select').value,
+          scanner_container: scannerVal,
+          test_id: document.getElementById('test-select').value,
+          auth_header: document.getElementById('auth-header-input').value.trim() || null
+        };
+        if (selectedScanner && selectedScanner.group === 'strix') {
+          payload.llm_provider = document.getElementById('llm-provider-select').value;
+          payload.llm_model = document.getElementById('llm-model-input').value.trim() || null;
+          payload.llm_api_base = document.getElementById('llm-base-input').value.trim() || null;
+        }
         const runPromise = fetch('/tests/run', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            target_group: document.getElementById('target-select').value,
-            scanner_container: scannerVal,
-            test_id: document.getElementById('test-select').value,
-            auth_header: document.getElementById('auth-header-input').value.trim() || null
-          })
+          body: JSON.stringify(payload)
         });
         setTimeout(() => {
           loadActiveScans();
@@ -914,7 +1035,10 @@
         if (!res.ok) {
           logs.textContent = `BŁĄD (${res.status}): ${data.detail}`;
         } else {
-          logs.textContent = `Exit code: ${data.exit_code}\nRaport: ${data.report_path}\n\n${data.logs_tail || '(brak stdout)'}`;
+          const header = data.cancelled
+            ? `Test zatrzymany przez użytkownika (Exit code: ${data.exit_code})`
+            : `Exit code: ${data.exit_code}`;
+          logs.textContent = `${header}\nRaport: ${data.report_path}\n\n${data.logs_tail || '(brak stdout)'}`;
           try { sessionStorage.setItem('dast_last_test_log', logs.textContent); } catch (_) {}
           await loadReports();
           await pollLiveConsole();
@@ -948,6 +1072,32 @@
       document.getElementById('live-console-panel').classList.add('hidden');
     }
 
+    async function stopActiveScan(scannerName, btnEl) {
+      if (!scannerName) return;
+      const origText = btnEl ? btnEl.textContent : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'Zatrzymywanie...';
+      }
+      try {
+        const res = await fetch(`/tests/active/${encodeURIComponent(scannerName)}/stop`, {
+          method: 'POST'
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.detail || `Nie udało się zatrzymać testu (${res.status})`);
+        }
+      } catch (err) {
+        alert(`Błąd sieci podczas zatrzymywania testu: ${err.message}`);
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = origText;
+        }
+        await Promise.all([loadRunningOptions(), pollLiveConsole(), loadReports()]);
+      }
+    }
+
     async function pollLiveConsole() {
       if (!liveConsoleScanner) return;
       try {
@@ -955,6 +1105,7 @@
         if (!res.ok) return;
         const data = await res.json();
         const statusEl = document.getElementById('live-console-status');
+        const stopBtn = document.getElementById('live-console-stop-btn');
         const titleEl = document.getElementById('live-console-title');
         const outEl = document.getElementById('live-console-output');
         const autoScroll = document.getElementById('live-console-autoscroll').checked;
@@ -962,9 +1113,15 @@
         if (data.running) {
           statusEl.textContent = `TRWA (${formatElapsed(data.elapsed_seconds)})`;
           statusEl.className = 'px-2 py-0.5 text-[10px] uppercase rounded bg-amber-500/20 text-amber-300 border border-amber-500/30';
+          stopBtn.classList.remove('hidden');
+        } else if (data.cancelled) {
+          statusEl.textContent = `ZATRZYMANO (${formatElapsed(data.elapsed_seconds)})`;
+          statusEl.className = 'px-2 py-0.5 text-[10px] uppercase rounded bg-rose-500/20 text-rose-300 border border-rose-500/30';
+          stopBtn.classList.add('hidden');
         } else {
           statusEl.textContent = `ZAKOŃCZONO (${formatElapsed(data.elapsed_seconds)})`;
           statusEl.className = 'px-2 py-0.5 text-[10px] uppercase rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+          stopBtn.classList.add('hidden');
         }
 
         titleEl.textContent = `${data.scanner_container} → ${data.target_group} (${data.test_label})`;

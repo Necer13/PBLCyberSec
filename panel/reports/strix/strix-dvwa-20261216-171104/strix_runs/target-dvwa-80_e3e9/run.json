@@ -1,0 +1,173 @@
+{
+  "run_id": "target-dvwa-80_e3e9",
+  "run_name": "target-dvwa-80_e3e9",
+  "start_time": "2026-12-16T17:11:09.740232+00:00",
+  "end_time": null,
+  "status": "running",
+  "auth_mode": "api_key",
+  "targets_info": [
+    {
+      "type": "web_application",
+      "details": {
+        "target_url": "http://target-dvwa:80"
+      },
+      "original": "http://target-dvwa:80"
+    }
+  ],
+  "llm_usage": {
+    "requests": 4,
+    "input_tokens": 223768,
+    "input_tokens_details": [
+      {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+      }
+    ],
+    "output_tokens": 1697,
+    "output_tokens_details": [
+      {
+        "reasoning_tokens": 1309
+      }
+    ],
+    "total_tokens": 225465,
+    "request_usage_entries": [
+      {
+        "input_tokens": 55711,
+        "output_tokens": 281,
+        "total_tokens": 55992,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 252
+        }
+      },
+      {
+        "input_tokens": 55848,
+        "output_tokens": 656,
+        "total_tokens": 56504,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 444
+        }
+      },
+      {
+        "input_tokens": 56063,
+        "output_tokens": 356,
+        "total_tokens": 56419,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 316
+        }
+      },
+      {
+        "input_tokens": 56146,
+        "output_tokens": 404,
+        "total_tokens": 56550,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 297
+        }
+      }
+    ],
+    "cost": 0.0,
+    "providers": {},
+    "agents": [
+      {
+        "requests": 4,
+        "input_tokens": 223768,
+        "input_tokens_details": [
+          {
+            "cache_write_tokens": 0,
+            "cached_tokens": 0
+          }
+        ],
+        "output_tokens": 1697,
+        "output_tokens_details": [
+          {
+            "reasoning_tokens": 1309
+          }
+        ],
+        "total_tokens": 225465,
+        "request_usage_entries": [
+          {
+            "input_tokens": 55711,
+            "output_tokens": 281,
+            "total_tokens": 55992,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 252
+            }
+          },
+          {
+            "input_tokens": 55848,
+            "output_tokens": 656,
+            "total_tokens": 56504,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 444
+            }
+          },
+          {
+            "input_tokens": 56063,
+            "output_tokens": 356,
+            "total_tokens": 56419,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 316
+            }
+          },
+          {
+            "input_tokens": 56146,
+            "output_tokens": 404,
+            "total_tokens": 56550,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 297
+            }
+          }
+        ],
+        "agent_id": "65febbe1",
+        "agent_name": "Root Agent",
+        "model": "openai/google/gemma-4-e4b",
+        "cost": 0.0
+      }
+    ]
+  },
+  "scan_mode": "quick",
+  "instruction": "",
+  "user_instruction": null,
+  "non_interactive": true,
+  "local_sources": [],
+  "workspace_files": [],
+  "workspace_mount": null,
+  "diff_scope": {
+    "active": false,
+    "mode": "auto"
+  },
+  "scope_mode": "auto",
+  "diff_base": null,
+  "skills": []
+}

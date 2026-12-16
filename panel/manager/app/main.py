@@ -68,7 +68,35 @@ GROUP_TESTS: dict[str, list[dict]] = {
             ],
             "extension": "html",
         },
-    ]
+    ],
+    "strix": [
+        {
+            "id": "strix-quick",
+            "label": "Strix AI — szybki skan (quick)",
+            "command_template": [
+                "sh",
+                "-c",
+                "mkdir -p \"$2\" && cd \"$2\" && if [ -n \"$STRIX_EXTRA_INSTRUCTION\" ]; then strix -n -t \"$1\" --scan-mode quick --instruction \"$STRIX_EXTRA_INSTRUCTION\"; else strix -n -t \"$1\" --scan-mode quick; fi",
+                "_",
+                "{target_url}",
+                "{out_path}",
+            ],
+            "extension": "dir",
+        },
+        {
+            "id": "strix-standard",
+            "label": "Strix AI — pełny skan (standard)",
+            "command_template": [
+                "sh",
+                "-c",
+                "mkdir -p \"$2\" && cd \"$2\" && if [ -n \"$STRIX_EXTRA_INSTRUCTION\" ]; then strix -n -t \"$1\" --scan-mode standard --instruction \"$STRIX_EXTRA_INSTRUCTION\"; else strix -n -t \"$1\" --scan-mode standard; fi",
+                "_",
+                "{target_url}",
+                "{out_path}",
+            ],
+            "extension": "dir",
+        },
+    ],
 }
 
 
@@ -77,6 +105,9 @@ class RunTestRequest(BaseModel):
     target_group: str
     test_id: str
     auth_header: str | None = None
+    llm_provider: Literal["openrouter", "lmstudio"] | None = None
+    llm_model: str | None = None
+    llm_api_base: str | None = None
 
 
 def _parse_auth_header(raw: str | None) -> tuple[str, str] | None:
@@ -301,6 +332,79 @@ def get_active_scan_logs(scanner_container: str):
     raise HTTPException(status_code=404, detail=f"Brak logów dla '{scanner_container}'")
 
 
+@app.post("/tests/active/{scanner_container}/stop")
+def stop_active_scan(scanner_container: str):
+    with SCAN_LOCK:
+        active = ACTIVE_SCANS.get(scanner_container)
+        if not active:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Brak aktywnego testu dla kontenera '{scanner_container}'",
+            )
+        active["cancelled"] = True
+        exec_id = active.get("exec_id")
+        scanner_group = active.get("scanner_group", "")
+        buf = active.get("logs", "") + "\n[PANEL] Zatrzymywanie testu na żądanie użytkownika...\n"
+        if len(buf) > MAX_LOG_CHARS:
+            buf = buf[-MAX_LOG_CHARS:]
+        active["logs"] = buf
+
+    try:
+        scanner = client.containers.get(scanner_container)
+    except NotFound:
+        raise HTTPException(status_code=404, detail=f"Kontener '{scanner_container}' nie istnieje")
+
+    if scanner_group == "zap":
+        try:
+            scanner.exec_run(
+                [
+                    "sh",
+                    "-c",
+                    "pkill -TERM -f 'zap-(baseline|full-scan|api-scan)\\.py' || true; "
+                    "sleep 1; "
+                    "pkill -KILL -f 'zap-(baseline|full-scan|api-scan)\\.py' || true",
+                ]
+            )
+        except APIError:
+            pass
+        still_running = False
+        if exec_id:
+            try:
+                still_running = bool(client.api.exec_inspect(exec_id).get("Running"))
+            except APIError:
+                still_running = False
+        if still_running:
+            try:
+                scanner.restart(timeout=2)
+            except APIError as e:
+                raise HTTPException(status_code=500, detail=f"Nie udało się zrestartować '{scanner_container}': {e}")
+    else:
+        try:
+            scanner.restart(timeout=2)
+        except APIError as e:
+            raise HTTPException(status_code=500, detail=f"Nie udało się zatrzymać '{scanner_container}': {e}")
+
+    cleaned_sandboxes = 0
+    if scanner_group == "strix":
+        try:
+            for c in client.containers.list():
+                tags = " ".join(c.image.tags) if c.image and c.image.tags else ""
+                if "strix-sandbox" in c.name or "strix-sandbox" in tags:
+                    try:
+                        c.remove(force=True)
+                        cleaned_sandboxes += 1
+                    except APIError:
+                        pass
+        except APIError:
+            pass
+
+    return {
+        "status": "stopped",
+        "scanner_container": scanner_container,
+        "sandbox_cleaned": cleaned_sandboxes,
+    }
+
+
 @app.get("/tests/running-options")
 def get_running_test_options():
     groups = _build_groups_list()
@@ -340,6 +444,12 @@ def get_running_test_options():
         "targets": running_targets,
         "scanners": running_scanners,
         "active_scans": _get_active_scans_snapshot(),
+        "llm_defaults": {
+            "openrouter_key_configured": bool(os.getenv("LLM_API_KEY", "").strip()),
+            "default_openrouter_model": os.getenv("STRIX_LLM", "openrouter/anthropic/claude-sonnet-4"),
+            "default_lmstudio_base": os.getenv("LMSTUDIO_API_BASE", "http://host.containers.internal:1234/v1"),
+            "default_lmstudio_model": os.getenv("LMSTUDIO_MODEL", ""),
+        },
     }
 
 
@@ -398,6 +508,43 @@ def run_test(req: RunTestRequest):
         for part in preset["command_template"]
     ]
     exec_env: dict[str, str] = {"PYTHONUNBUFFERED": "1"}
+    strix_run_info: dict | None = None
+    if group_name == "strix":
+        provider = (req.llm_provider or "openrouter").lower()
+        if provider == "lmstudio":
+            model = (req.llm_model or os.getenv("LMSTUDIO_MODEL", "")).strip()
+            if not model:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Podaj nazwę modelu z LM Studio (albo ustaw LMSTUDIO_MODEL w panel/.env).",
+                )
+            if not model.startswith(("openai/", "lm_studio/")):
+                model = f"openai/{model}"
+            api_base = (
+                req.llm_api_base
+                or os.getenv("LMSTUDIO_API_BASE", "http://host.containers.internal:1234/v1")
+            ).strip()
+            exec_env["STRIX_LLM"] = model
+            exec_env["LLM_API_BASE"] = api_base
+            exec_env["LLM_API_KEY"] = "lm-studio"
+            strix_run_info = {"provider": "LM Studio", "model": model, "api_base": api_base}
+        else:
+            api_key = os.getenv("LLM_API_KEY", "").strip()
+            if not api_key:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Brak klucza LLM_API_KEY w panel/.env (skopiuj panel/.env.example jako panel/.env) lub przełącz dostawcę na LM Studio.",
+                )
+            model = (req.llm_model or os.getenv("STRIX_LLM", "openrouter/anthropic/claude-sonnet-4")).strip()
+            if not model.startswith("openrouter/") and "/" in model:
+                model = f"openrouter/{model}"
+            exec_env["STRIX_LLM"] = model
+            exec_env["LLM_API_KEY"] = api_key
+            api_base = (req.llm_api_base or os.getenv("LLM_API_BASE", "")).strip()
+            if api_base:
+                exec_env["LLM_API_BASE"] = api_base
+            strix_run_info = {"provider": "OpenRouter.ai", "model": model, "api_base": api_base or "https://openrouter.ai/api/v1"}
+
     if auth_pair:
         hdr_name, hdr_val = auth_pair
         if group_name in ("nuclei", "wapiti"):
@@ -407,6 +554,8 @@ def run_test(req: RunTestRequest):
         elif group_name == "zap":
             exec_env["ZAP_AUTH_HEADER"] = hdr_name
             exec_env["ZAP_AUTH_HEADER_VALUE"] = hdr_val
+        elif group_name == "strix":
+            exec_env["STRIX_EXTRA_INSTRUCTION"] = f"Use this HTTP authentication header on all requests: {hdr_name}: {hdr_val}"
 
     with SCAN_LOCK:
         if req.scanner_container in ACTIVE_SCANS:
@@ -437,11 +586,14 @@ def run_test(req: RunTestRequest):
             "filename": rel_name,
             "started_at": datetime.now().isoformat(timespec="seconds"),
             "started_ts": time.time(),
+            "exec_id": None,
+            "cancelled": False,
             "logs": "",
         }
 
     chunks: list[str] = []
     exit_code = 1
+    was_cancelled = False
     try:
         exec_obj = client.api.exec_create(
             scanner.id,
@@ -451,37 +603,76 @@ def run_test(req: RunTestRequest):
             tty=False,
             environment=exec_env,
         )
+        with SCAN_LOCK:
+            if req.scanner_container in ACTIVE_SCANS:
+                ACTIVE_SCANS[req.scanner_container]["exec_id"] = exec_obj["Id"]
         stream = client.api.exec_start(exec_obj["Id"], stream=True, demux=False)
-        for raw in stream:
-            text = raw.decode("utf-8", errors="replace")
-            chunks.append(text)
+        try:
+            for raw in stream:
+                text = raw.decode("utf-8", errors="replace")
+                chunks.append(text)
+                with SCAN_LOCK:
+                    if req.scanner_container in ACTIVE_SCANS:
+                        buf = ACTIVE_SCANS[req.scanner_container]["logs"] + text
+                        if len(buf) > MAX_LOG_CHARS:
+                            buf = buf[-MAX_LOG_CHARS:]
+                        ACTIVE_SCANS[req.scanner_container]["logs"] = buf
+        except Exception:
             with SCAN_LOCK:
-                if req.scanner_container in ACTIVE_SCANS:
-                    buf = ACTIVE_SCANS[req.scanner_container]["logs"] + text
-                    if len(buf) > MAX_LOG_CHARS:
-                        buf = buf[-MAX_LOG_CHARS:]
-                    ACTIVE_SCANS[req.scanner_container]["logs"] = buf
-        inspect_res = client.api.exec_inspect(exec_obj["Id"])
-        exit_code = inspect_res.get("ExitCode", 0)
+                if req.scanner_container in ACTIVE_SCANS and ACTIVE_SCANS[req.scanner_container].get("cancelled"):
+                    pass
+                else:
+                    raise
+        try:
+            inspect_res = client.api.exec_inspect(exec_obj["Id"])
+            exit_code = inspect_res.get("ExitCode", 0)
+            if exit_code is None:
+                exit_code = 130
+        except APIError:
+            exit_code = 130
     finally:
         now_finish = time.time()
+        elapsed_sec = 0
         with SCAN_LOCK:
             finished_entry = ACTIVE_SCANS.pop(req.scanner_container, None)
             if finished_entry:
+                was_cancelled = bool(finished_entry.get("cancelled"))
+                if was_cancelled and exit_code == 0:
+                    exit_code = 130
+                elapsed_sec = max(0, int(now_finish - finished_entry.get("started_ts", now_finish)))
                 LAST_SCAN_LOGS[req.scanner_container] = {
                     "running": False,
+                    "cancelled": was_cancelled,
                     "scanner_container": finished_entry["scanner_container"],
                     "target_group": finished_entry["target_group"],
                     "test_label": finished_entry["test_label"],
                     "filename": finished_entry["filename"],
-                    "elapsed_seconds": max(0, int(now_finish - finished_entry.get("started_ts", now_finish))),
+                    "elapsed_seconds": elapsed_sec,
                     "finished_at": datetime.now().isoformat(timespec="seconds"),
                     "logs": finished_entry.get("logs", ""),
                 }
+        if strix_run_info and out_target.is_dir():
+            meta_md = (
+                f"# Podsumowanie uruchomienia Strix AI\n\n"
+                f"- **Aplikacja docelowa:** `{req.target_group}` (`{target_url}`)\n"
+                f"- **Tryb skanu:** `{req.test_id}`\n"
+                f"- **Dostawca LLM:** `{strix_run_info['provider']}`\n"
+                f"- **Model:** `{strix_run_info['model']}`\n"
+                f"- **Endpoint API:** `{strix_run_info['api_base']}`\n"
+                f"- **Czas trwania:** `{elapsed_sec} s`\n"
+                f"- **Kod wyjścia:** `{exit_code}`\n"
+                f"- **Zatrzymano ręcznie:** `{'tak' if was_cancelled else 'nie'}`\n"
+                f"- **Uwierzytelnienie:** `{'tak (-auth)' if auth_pair else 'nie'}`\n"
+            )
+            try:
+                (out_target / "run-meta.md").write_text(meta_md, encoding="utf-8")
+            except OSError:
+                pass
 
     full_output = "".join(chunks)
     return {
         "exit_code": exit_code,
+        "cancelled": was_cancelled,
         "test_label": preset["label"],
         "target_group": req.target_group,
         "scanner_container": scanner.name,
@@ -545,7 +736,7 @@ def _build_reports_tree() -> list[dict]:
         return []
     base = REPORTS_DIR.resolve()
     entries = list(base.iterdir())
-    tool_order = {"zap": 0, "nuclei": 1, "nikto": 2, "wapiti": 3}
+    tool_order = {"zap": 0, "nuclei": 1, "nikto": 2, "wapiti": 3, "strix": 4}
 
     dirs = sorted(
         (e for e in entries if e.is_dir()),

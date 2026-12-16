@@ -1,0 +1,308 @@
+2026-12-16 17:11:10.377 INFO    target-dvwa-80_e3e9 - strix.core.runner: Starting Strix scan target-dvwa-80_e3e9 (image=ghcr.io/usestrix/strix-sandbox:1.4.2, max_turns=500, interactive=False, run_dir=/reports/strix/strix-dvwa-20261216-171104/strix_runs/target-dvwa-80_e3e9)
+2026-12-16 17:11:10.378 INFO    target-dvwa-80_e3e9 - strix.config.models: OpenAI API route for openai/google/gemma-4-e4b: chat_completions
+2026-12-16 17:11:10.378 INFO    target-dvwa-80_e3e9 - strix.core.runner: LLM model resolved: openai/google/gemma-4-e4b
+2026-12-16 17:11:10.382 INFO    target-dvwa-80_e3e9 - strix.core.runner: Bringing up sandbox session for scan target-dvwa-80_e3e9
+2026-12-16 17:11:10.382 DEBUG   target-dvwa-80_e3e9 - strix.runtime.backends: Selected sandbox backend: docker
+2026-12-16 17:11:10.383 INFO    target-dvwa-80_e3e9 - strix.runtime.session_manager: Creating sandbox session for scan target-dvwa-80_e3e9 (backend=docker, image=ghcr.io/usestrix/strix-sandbox:1.4.2)
+2026-12-16 17:11:10.470 DEBUG   target-dvwa-80_e3e9 - strix.runtime.docker_client: Creating sandbox container: image=ghcr.io/usestrix/strix-sandbox:1.4.2 caps=['NET_ADMIN', 'NET_RAW'] exposed_ports=[48080]
+2026-12-16 17:11:10.521 INFO    target-dvwa-80_e3e9 - strix.runtime.docker_client: Sandbox container created: id=94fa819de72e image=ghcr.io/usestrix/strix-sandbox:1.4.2
+2026-12-16 17:11:11.081 DEBUG   target-dvwa-80_e3e9 - strix.runtime.session_manager: Caido host endpoint resolved: http://127.0.0.1:43597
+2026-12-16 17:11:11.082 INFO    target-dvwa-80_e3e9 - strix.runtime.session_manager: Sandbox session for scan target-dvwa-80_e3e9 ready and cached
+2026-12-16 17:11:11.083 INFO    target-dvwa-80_e3e9 - strix.core.runner: Sandbox ready for scan target-dvwa-80_e3e9
+2026-12-16 17:11:11.086 DEBUG   target-dvwa-80_e3e9 - strix.skills: Loaded skill: scan_modes/quick -> quick
+2026-12-16 17:11:11.091 DEBUG   target-dvwa-80_e3e9 - strix.skills: Loaded skill: tooling/agent_browser -> agent_browser
+2026-12-16 17:11:11.091 DEBUG   target-dvwa-80_e3e9 - strix.skills: Loaded skill: tooling/python -> python
+2026-12-16 17:11:11.094 DEBUG   target-dvwa-80_e3e9 - strix.skills: Loaded skill: analysis/counterevidence -> counterevidence
+2026-12-16 17:11:11.096 DEBUG   target-dvwa-80_e3e9 - strix.skills: Loaded skill: analysis/severity_calibration -> severity_calibration
+2026-12-16 17:11:11.098 DEBUG   target-dvwa-80_e3e9 - strix.skills: Loaded skill: coordination/root_agent -> root_agent
+2026-12-16 17:11:11.098 DEBUG   target-dvwa-80_e3e9 - strix.skills: load_skills: 6 skill(s) resolved
+2026-12-16 17:11:11.116 DEBUG   target-dvwa-80_e3e9 - strix.agents.prompt: render_system_prompt: scan_mode=quick root=True whitebox=False skills=6 prompt_len=106844
+2026-12-16 17:11:11.117 INFO    target-dvwa-80_e3e9 - strix.agents.factory: Built root agent 'Root Agent' (skills=0, tools=45, scan_mode=quick, whitebox=False)
+2026-12-16 17:11:11.117 INFO    target-dvwa-80_e3e9 - strix.core.agents: agent.register 65febbe1 (Root Agent) parent=-
+2026-12-16 17:11:11.176 INFO    target-dvwa-80_e3e9 - strix.runtime.caido_bootstrap: Bootstrapping Caido client (host=http://127.0.0.1:43597, container=http://127.0.0.1:48080)
+2026-12-16 17:11:11.296 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating trace
+2026-12-16 17:11:11.298 DEBUG   target-dvwa-80_e3e9 - openai.agents: Setting current trace: no-op
+2026-12-16 17:11:11.298 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:11:11.332 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:11:11.333 DEBUG   target-dvwa-80_e3e9 - openai.agents: Starting turn 1, current_agent=Root Agent
+2026-12-16 17:11:11.333 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:11:11.335 DEBUG   target-dvwa-80_e3e9 - openai.agents: No conversation_id available for request
+2026-12-16 17:11:11.339 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:11:11.341 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:11:33.452 WARNING target-dvwa-80_e3e9 - strix.runtime.session_manager: Caido bootstrap failed; sandbox traffic now uses a pass-through proxy
+2026-12-16 17:11:33.455 ERROR   target-dvwa-80_e3e9 - strix.runtime.caido_handle: Caido bootstrap failed
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/strix/runtime/session_manager.py", line 287, in _bootstrap_or_fall_back
+    return await bootstrap_caido(session, host_url=host_url, container_url=container_url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/strix/runtime/caido_bootstrap.py", line 105, in bootstrap_caido
+    await client.connect()
+  File "/usr/local/lib/python3.12/site-packages/caido_sdk_client/client.py", line 162, in connect
+    await self.ready(
+  File "/usr/local/lib/python3.12/site-packages/caido_sdk_client/client.py", line 217, in ready
+    raise InstanceNotReadyError(max_retries)
+caido_sdk_client.errors.health.InstanceNotReadyError: Instance not ready after 5 attempts
+2026-12-16 17:13:15.019 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120098 ttft_ms=- req_bytes=243851 res_bytes=- finish=- in=- out=- cached=- cost=- agent=65febbe1 attempt=0 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:13:15.020 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:13:15.024 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 2.0s (attempt 1/5).
+2026-12-16 17:13:17.036 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:13:17.039 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:15:20.391 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120069 ttft_ms=- req_bytes=243851 res_bytes=- finish=- in=- out=- cached=- cost=- agent=65febbe1 attempt=0 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:15:20.393 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:15:20.395 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 4.0s (attempt 2/5).
+2026-12-16 17:15:24.415 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:15:24.421 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:17:27.092 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120083 ttft_ms=- req_bytes=243851 res_bytes=- finish=- in=- out=- cached=- cost=- agent=65febbe1 attempt=0 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:17:27.096 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:17:27.097 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 8.0s (attempt 3/5).
+2026-12-16 17:17:35.993 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:17:35.998 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:19:38.680 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120016 ttft_ms=- req_bytes=243851 res_bytes=- finish=- in=- out=- cached=- cost=- agent=65febbe1 attempt=0 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:19:38.683 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:19:38.687 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 16.0s (attempt 4/5).
+2026-12-16 17:19:55.595 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:19:55.598 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:21:57.826 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120096 ttft_ms=- req_bytes=243851 res_bytes=- finish=- in=- out=- cached=- cost=- agent=65febbe1 attempt=0 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:21:57.830 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:21:57.832 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 32.0s (attempt 5/5).
+2026-12-16 17:22:31.493 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:22:31.497 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:24:36.337 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120020 ttft_ms=- req_bytes=243851 res_bytes=- finish=- in=- out=- cached=- cost=- agent=65febbe1 attempt=0 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:24:36.340 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:24:36.343 DEBUG   target-dvwa-80_e3e9 - openai.agents: Resetting current trace
+2026-12-16 17:24:36.345 WARNING target-dvwa-80_e3e9 - strix.core.execution: transient model/provider error for 65febbe1; replaying turn (attempt 1/5, backoff 2.0s): TimeoutError('model stream hit stream_first_event_timeout (120s)')
+2026-12-16 17:24:38.654 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating trace
+2026-12-16 17:24:38.659 DEBUG   target-dvwa-80_e3e9 - openai.agents: Setting current trace: no-op
+2026-12-16 17:24:38.662 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:24:38.795 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:24:38.798 DEBUG   target-dvwa-80_e3e9 - openai.agents: Starting turn 1, current_agent=Root Agent
+2026-12-16 17:24:38.801 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:24:38.807 DEBUG   target-dvwa-80_e3e9 - openai.agents: No conversation_id available for request
+2026-12-16 17:24:38.814 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:24:38.819 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:26:44.052 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120101 ttft_ms=- req_bytes=243851 res_bytes=- finish=- in=- out=- cached=- cost=- agent=65febbe1 attempt=1 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:26:44.054 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:26:44.056 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 2.0s (attempt 1/5).
+2026-12-16 17:26:46.066 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:26:46.071 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:28:50.627 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120098 ttft_ms=- req_bytes=243851 res_bytes=- finish=- in=- out=- cached=- cost=- agent=65febbe1 attempt=1 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:28:50.630 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:28:50.633 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 4.0s (attempt 2/5).
+2026-12-16 17:28:54.645 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:28:54.661 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:30:59.351 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120080 ttft_ms=- req_bytes=243851 res_bytes=- finish=- in=- out=- cached=- cost=- agent=65febbe1 attempt=1 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:30:59.355 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:30:59.356 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 8.0s (attempt 3/5).
+2026-12-16 17:31:07.372 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:31:07.377 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:33:11.881 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120084 ttft_ms=- req_bytes=243851 res_bytes=- finish=- in=- out=- cached=- cost=- agent=65febbe1 attempt=1 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:33:11.883 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:33:11.884 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 16.0s (attempt 4/5).
+2026-12-16 17:33:27.899 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:33:27.901 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:35:33.124 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120055 ttft_ms=- req_bytes=243851 res_bytes=- finish=- in=- out=- cached=- cost=- agent=65febbe1 attempt=1 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:35:33.127 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:35:33.130 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 32.0s (attempt 5/5).
+2026-12-16 17:36:06.374 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:36:06.383 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:38:11.516 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120095 ttft_ms=- req_bytes=243851 res_bytes=- finish=- in=- out=- cached=- cost=- agent=65febbe1 attempt=1 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:38:11.521 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:38:11.524 DEBUG   target-dvwa-80_e3e9 - openai.agents: Resetting current trace
+2026-12-16 17:38:11.528 WARNING target-dvwa-80_e3e9 - strix.core.execution: transient model/provider error for 65febbe1; replaying turn (attempt 2/5, backoff 4.0s): TimeoutError('model stream hit stream_first_event_timeout (120s)')
+2026-12-16 17:38:16.027 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating trace
+2026-12-16 17:38:16.032 DEBUG   target-dvwa-80_e3e9 - openai.agents: Setting current trace: no-op
+2026-12-16 17:38:16.035 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:38:16.131 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:38:16.133 DEBUG   target-dvwa-80_e3e9 - openai.agents: Starting turn 1, current_agent=Root Agent
+2026-12-16 17:38:16.136 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:38:16.142 DEBUG   target-dvwa-80_e3e9 - openai.agents: No conversation_id available for request
+2026-12-16 17:38:16.150 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:38:16.161 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:39:38.401 DEBUG   target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=79693 ttft_ms=29820 req_bytes=243851 res_bytes=1926 finish=- in=55711 out=281 cached=0 cost=- agent=65febbe1 attempt=2
+2026-12-16 17:39:38.509 DEBUG   target-dvwa-80_e3e9 - strix.report.usage: LiteLLM cost estimate unavailable for model google/gemma-4-e4b
+2026-12-16 17:39:38.553 INFO    target-dvwa-80_e3e9 - strix.report.coverage: Saved coverage record to: /reports/strix/strix-dvwa-20261216-171104/strix_runs/target-dvwa-80_e3e9/coverage.json (0 surface(s), 1 gap(s))
+2026-12-16 17:39:38.572 INFO    target-dvwa-80_e3e9 - strix.report.sarif: Wrote SARIF 2.1.0 report: /reports/strix/strix-dvwa-20261216-171104/strix_runs/target-dvwa-80_e3e9/findings.sarif (0 results)
+2026-12-16 17:39:38.579 INFO    target-dvwa-80_e3e9 - strix.report.state: Essential scan data saved to: /reports/strix/strix-dvwa-20261216-171104/strix_runs/target-dvwa-80_e3e9
+2026-12-16 17:39:38.581 DEBUG   target-dvwa-80_e3e9 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-16 17:39:38.582 DEBUG   target-dvwa-80_e3e9 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-16 17:39:38.587 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:39:38.591 DEBUG   target-dvwa-80_e3e9 - openai.agents: Invoking tool get_threat_model
+2026-12-16 17:39:38.595 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tool get_threat_model completed.
+2026-12-16 17:39:38.600 DEBUG   target-dvwa-80_e3e9 - openai.agents: Turn 1 complete, next_step type=NextStepRunAgain
+2026-12-16 17:39:38.648 DEBUG   target-dvwa-80_e3e9 - openai.agents: Starting turn 2, current_agent=Root Agent
+2026-12-16 17:39:38.649 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:39:38.652 DEBUG   target-dvwa-80_e3e9 - openai.agents: No conversation_id available for request
+2026-12-16 17:39:38.658 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:39:38.661 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:41:49.132 DEBUG   target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=124962 ttft_ms=6896 req_bytes=245909 res_bytes=3663 finish=- in=55848 out=656 cached=0 cost=- agent=65febbe1 attempt=2
+2026-12-16 17:41:49.137 DEBUG   target-dvwa-80_e3e9 - strix.report.usage: LiteLLM cost estimate unavailable for model google/gemma-4-e4b
+2026-12-16 17:41:49.170 INFO    target-dvwa-80_e3e9 - strix.report.coverage: Saved coverage record to: /reports/strix/strix-dvwa-20261216-171104/strix_runs/target-dvwa-80_e3e9/coverage.json (0 surface(s), 1 gap(s))
+2026-12-16 17:41:49.187 INFO    target-dvwa-80_e3e9 - strix.report.sarif: Wrote SARIF 2.1.0 report: /reports/strix/strix-dvwa-20261216-171104/strix_runs/target-dvwa-80_e3e9/findings.sarif (0 results)
+2026-12-16 17:41:49.201 INFO    target-dvwa-80_e3e9 - strix.report.state: Essential scan data saved to: /reports/strix/strix-dvwa-20261216-171104/strix_runs/target-dvwa-80_e3e9
+2026-12-16 17:41:49.202 DEBUG   target-dvwa-80_e3e9 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-16 17:41:49.203 DEBUG   target-dvwa-80_e3e9 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-16 17:41:49.205 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:41:49.207 DEBUG   target-dvwa-80_e3e9 - openai.agents: Invoking tool think
+2026-12-16 17:41:49.208 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tool think completed.
+2026-12-16 17:41:49.209 DEBUG   target-dvwa-80_e3e9 - openai.agents: Turn 2 complete, next_step type=NextStepRunAgain
+2026-12-16 17:41:49.277 DEBUG   target-dvwa-80_e3e9 - openai.agents: Starting turn 3, current_agent=Root Agent
+2026-12-16 17:41:49.278 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:41:49.280 DEBUG   target-dvwa-80_e3e9 - openai.agents: No conversation_id available for request
+2026-12-16 17:41:49.285 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:41:49.287 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:43:06.089 DEBUG   target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=73962 ttft_ms=11045 req_bytes=249356 res_bytes=2316 finish=- in=56063 out=356 cached=0 cost=- agent=65febbe1 attempt=2
+2026-12-16 17:43:06.091 DEBUG   target-dvwa-80_e3e9 - strix.report.usage: LiteLLM cost estimate unavailable for model google/gemma-4-e4b
+2026-12-16 17:43:06.117 INFO    target-dvwa-80_e3e9 - strix.report.coverage: Saved coverage record to: /reports/strix/strix-dvwa-20261216-171104/strix_runs/target-dvwa-80_e3e9/coverage.json (0 surface(s), 1 gap(s))
+2026-12-16 17:43:06.128 INFO    target-dvwa-80_e3e9 - strix.report.sarif: Wrote SARIF 2.1.0 report: /reports/strix/strix-dvwa-20261216-171104/strix_runs/target-dvwa-80_e3e9/findings.sarif (0 results)
+2026-12-16 17:43:06.136 INFO    target-dvwa-80_e3e9 - strix.report.state: Essential scan data saved to: /reports/strix/strix-dvwa-20261216-171104/strix_runs/target-dvwa-80_e3e9
+2026-12-16 17:43:06.137 DEBUG   target-dvwa-80_e3e9 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-16 17:43:06.138 DEBUG   target-dvwa-80_e3e9 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-16 17:43:06.140 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:43:06.142 DEBUG   target-dvwa-80_e3e9 - openai.agents: Invoking tool list_reports
+2026-12-16 17:43:06.144 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tool list_reports completed.
+2026-12-16 17:43:06.146 DEBUG   target-dvwa-80_e3e9 - openai.agents: Turn 3 complete, next_step type=NextStepRunAgain
+2026-12-16 17:43:06.217 DEBUG   target-dvwa-80_e3e9 - openai.agents: Starting turn 4, current_agent=Root Agent
+2026-12-16 17:43:06.218 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:43:06.219 DEBUG   target-dvwa-80_e3e9 - openai.agents: No conversation_id available for request
+2026-12-16 17:43:06.224 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:43:06.227 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:44:24.549 DEBUG   target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=success status=200 request_id=- response_id=- stream=1 duration_ms=74006 ttft_ms=4514 req_bytes=251506 res_bytes=2561 finish=- in=56146 out=404 cached=0 cost=- agent=65febbe1 attempt=2
+2026-12-16 17:44:24.551 DEBUG   target-dvwa-80_e3e9 - strix.report.usage: LiteLLM cost estimate unavailable for model google/gemma-4-e4b
+2026-12-16 17:44:24.572 INFO    target-dvwa-80_e3e9 - strix.report.coverage: Saved coverage record to: /reports/strix/strix-dvwa-20261216-171104/strix_runs/target-dvwa-80_e3e9/coverage.json (0 surface(s), 1 gap(s))
+2026-12-16 17:44:24.583 INFO    target-dvwa-80_e3e9 - strix.report.sarif: Wrote SARIF 2.1.0 report: /reports/strix/strix-dvwa-20261216-171104/strix_runs/target-dvwa-80_e3e9/findings.sarif (0 results)
+2026-12-16 17:44:24.593 INFO    target-dvwa-80_e3e9 - strix.report.state: Essential scan data saved to: /reports/strix/strix-dvwa-20261216-171104/strix_runs/target-dvwa-80_e3e9
+2026-12-16 17:44:24.595 DEBUG   target-dvwa-80_e3e9 - openai.agents: Processing output item type=reasoning class=ResponseReasoningItem
+2026-12-16 17:44:24.596 DEBUG   target-dvwa-80_e3e9 - openai.agents: Processing output item type=function_call class=ResponseFunctionToolCall
+2026-12-16 17:44:24.597 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:44:24.598 DEBUG   target-dvwa-80_e3e9 - openai.agents: Invoking tool create_agent
+2026-12-16 17:44:24.618 DEBUG   target-dvwa-80_e3e9 - strix.skills: Loaded skill: reconnaissance/asset_discovery -> asset_discovery
+2026-12-16 17:44:24.620 DEBUG   target-dvwa-80_e3e9 - strix.skills: Loaded skill: scan_modes/quick -> quick
+2026-12-16 17:44:24.643 DEBUG   target-dvwa-80_e3e9 - strix.skills: Loaded skill: tooling/agent_browser -> agent_browser
+2026-12-16 17:44:24.645 DEBUG   target-dvwa-80_e3e9 - strix.skills: Loaded skill: tooling/python -> python
+2026-12-16 17:44:24.648 DEBUG   target-dvwa-80_e3e9 - strix.skills: Loaded skill: analysis/counterevidence -> counterevidence
+2026-12-16 17:44:24.650 DEBUG   target-dvwa-80_e3e9 - strix.skills: Loaded skill: analysis/severity_calibration -> severity_calibration
+2026-12-16 17:44:24.651 DEBUG   target-dvwa-80_e3e9 - strix.skills: load_skills: 6 skill(s) resolved
+2026-12-16 17:44:24.690 DEBUG   target-dvwa-80_e3e9 - strix.agents.prompt: render_system_prompt: scan_mode=quick root=False whitebox=False skills=6 prompt_len=108856
+2026-12-16 17:44:24.692 INFO    target-dvwa-80_e3e9 - strix.agents.factory: Built child agent 'Reconnaissance Agent 1 (Subdomain)' (skills=1, tools=45, scan_mode=quick, whitebox=False)
+2026-12-16 17:44:24.694 INFO    target-dvwa-80_e3e9 - strix.core.agents: agent.register 2ad9321f (Reconnaissance Agent 1 (Subdomain)) parent=65febbe1
+2026-12-16 17:44:24.736 INFO    target-dvwa-80_e3e9 - strix.tools.agents_graph.tools: create_agent: spawned 2ad9321f (Reconnaissance Agent 1 (Subdomain)) parent=65febbe1 skills=1 task_len=334
+2026-12-16 17:44:24.737 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tool create_agent completed.
+2026-12-16 17:44:24.738 DEBUG   target-dvwa-80_e3e9 - openai.agents: Turn 4 complete, next_step type=NextStepRunAgain
+2026-12-16 17:44:24.816 DEBUG   target-dvwa-80_e3e9 - openai.agents: Starting turn 5, current_agent=Root Agent
+2026-12-16 17:44:24.817 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:44:24.819 DEBUG   target-dvwa-80_e3e9 - openai.agents: No conversation_id available for request
+2026-12-16 17:44:24.824 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:44:24.829 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:44:24.954 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:44:24.997 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:44:24.998 DEBUG   target-dvwa-80_e3e9 - openai.agents: Starting turn 1, current_agent=Reconnaissance Agent 1 (Subdomain)
+2026-12-16 17:44:24.998 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:44:25.000 DEBUG   target-dvwa-80_e3e9 - openai.agents: No conversation_id available for request
+2026-12-16 17:44:25.005 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:44:25.009 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:46:29.201 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120002 ttft_ms=- req_bytes=240310 res_bytes=- finish=- in=- out=- cached=- cost=- agent=2ad9321f attempt=0 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:46:29.204 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:46:29.205 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 2.0s (attempt 1/5).
+2026-12-16 17:46:31.213 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:46:31.217 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:48:36.824 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120006 ttft_ms=- req_bytes=240310 res_bytes=- finish=- in=- out=- cached=- cost=- agent=2ad9321f attempt=0 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:48:36.827 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:48:36.830 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 4.0s (attempt 2/5).
+2026-12-16 17:48:40.841 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:48:40.848 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:50:46.428 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120002 ttft_ms=- req_bytes=240310 res_bytes=- finish=- in=- out=- cached=- cost=- agent=2ad9321f attempt=0 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:50:46.429 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:50:46.433 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 8.0s (attempt 3/5).
+2026-12-16 17:50:54.448 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:50:54.456 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:51:49.688 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=428110 ttft_ms=119813 req_bytes=254018 res_bytes=152 finish=- in=- out=- cached=- cost=- agent=65febbe1 attempt=2 error=APIError: Engine protocol predict stream returned an error: {"code":500,"message":"Context size has been exceeded.","type":"server_error"}
+2026-12-16 17:51:49.690 DEBUG   target-dvwa-80_e3e9 - openai.agents: Resetting current trace
+2026-12-16 17:51:49.691 WARNING target-dvwa-80_e3e9 - strix.core.execution: transient model/provider error for 65febbe1; replaying turn (attempt 3/5, backoff 8.0s): APIError('Engine protocol predict stream returned an error: {"code":500,"message":"Context size has been exceeded.","type":"server_error"}')
+2026-12-16 17:51:59.133 DEBUG   target-dvwa-80_e3e9 - strix.llm.context_budget: No LiteLLM model info for 'openai/google/gemma-4-e4b'; using configured fallbacks
+2026-12-16 17:51:59.686 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating trace
+2026-12-16 17:51:59.688 DEBUG   target-dvwa-80_e3e9 - openai.agents: Setting current trace: no-op
+2026-12-16 17:51:59.689 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:51:59.748 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:51:59.749 DEBUG   target-dvwa-80_e3e9 - openai.agents: Starting turn 1, current_agent=Root Agent
+2026-12-16 17:51:59.750 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:51:59.753 DEBUG   target-dvwa-80_e3e9 - openai.agents: No conversation_id available for request
+2026-12-16 17:51:59.759 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:51:59.763 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:52:57.923 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120013 ttft_ms=- req_bytes=240310 res_bytes=- finish=- in=- out=- cached=- cost=- agent=2ad9321f attempt=0 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:52:57.925 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:52:57.932 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 16.0s (attempt 4/5).
+2026-12-16 17:53:13.950 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:53:13.955 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:54:01.600 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120044 ttft_ms=- req_bytes=254018 res_bytes=- finish=- in=- out=- cached=- cost=- agent=65febbe1 attempt=3 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:54:01.602 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:54:01.603 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 2.0s (attempt 1/5).
+2026-12-16 17:54:03.612 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:54:03.618 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:55:17.964 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120057 ttft_ms=- req_bytes=240310 res_bytes=- finish=- in=- out=- cached=- cost=- agent=2ad9321f attempt=0 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:55:17.971 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:55:17.978 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 32.0s (attempt 5/5).
+2026-12-16 17:55:50.933 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:55:50.942 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:56:07.639 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120016 ttft_ms=- req_bytes=254018 res_bytes=- finish=- in=- out=- cached=- cost=- agent=65febbe1 attempt=3 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:56:07.641 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:56:07.643 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 4.0s (attempt 2/5).
+2026-12-16 17:56:11.653 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:56:11.658 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:57:54.102 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120080 ttft_ms=- req_bytes=240310 res_bytes=- finish=- in=- out=- cached=- cost=- agent=2ad9321f attempt=0 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:57:54.104 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:57:54.113 WARNING target-dvwa-80_e3e9 - strix.core.execution: transient model/provider error for 2ad9321f; replaying turn (attempt 1/5, backoff 2.0s): TimeoutError('model stream hit stream_first_event_timeout (120s)')
+2026-12-16 17:57:56.256 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:57:56.313 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:57:56.316 DEBUG   target-dvwa-80_e3e9 - openai.agents: Starting turn 1, current_agent=Reconnaissance Agent 1 (Subdomain)
+2026-12-16 17:57:56.317 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:57:56.319 DEBUG   target-dvwa-80_e3e9 - openai.agents: No conversation_id available for request
+2026-12-16 17:57:56.324 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:57:56.327 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 17:58:15.819 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120006 ttft_ms=- req_bytes=254018 res_bytes=- finish=- in=- out=- cached=- cost=- agent=65febbe1 attempt=3 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 17:58:15.823 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 17:58:15.825 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 8.0s (attempt 3/5).
+2026-12-16 17:58:23.838 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:58:23.843 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 18:00:00.976 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120019 ttft_ms=- req_bytes=240310 res_bytes=- finish=- in=- out=- cached=- cost=- agent=2ad9321f attempt=1 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 18:00:00.977 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 18:00:00.978 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 2.0s (attempt 1/5).
+2026-12-16 18:00:02.987 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 18:00:02.991 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 18:00:28.606 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120024 ttft_ms=- req_bytes=254018 res_bytes=- finish=- in=- out=- cached=- cost=- agent=65febbe1 attempt=3 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 18:00:28.609 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 18:00:28.611 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 16.0s (attempt 4/5).
+2026-12-16 18:00:44.630 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 18:00:44.634 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 18:02:07.764 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120074 ttft_ms=- req_bytes=240310 res_bytes=- finish=- in=- out=- cached=- cost=- agent=2ad9321f attempt=1 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 18:02:07.768 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 18:02:07.783 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 4.0s (attempt 2/5).
+2026-12-16 18:02:11.804 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 18:02:11.809 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 18:02:49.304 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120032 ttft_ms=- req_bytes=254018 res_bytes=- finish=- in=- out=- cached=- cost=- agent=65febbe1 attempt=3 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 18:02:49.313 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 18:02:49.326 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 32.0s (attempt 5/5).
+2026-12-16 18:03:22.726 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 18:03:22.731 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 18:04:15.534 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120052 ttft_ms=- req_bytes=240310 res_bytes=- finish=- in=- out=- cached=- cost=- agent=2ad9321f attempt=1 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 18:04:15.538 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 18:04:15.539 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 8.0s (attempt 3/5).
+2026-12-16 18:04:24.791 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 18:04:24.806 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 18:05:26.441 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120063 ttft_ms=- req_bytes=254018 res_bytes=- finish=- in=- out=- cached=- cost=- agent=65febbe1 attempt=3 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 18:05:26.444 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 18:05:26.462 DEBUG   target-dvwa-80_e3e9 - openai.agents: Resetting current trace
+2026-12-16 18:05:26.467 WARNING target-dvwa-80_e3e9 - strix.core.execution: transient model/provider error for 65febbe1; replaying turn (attempt 4/5, backoff 16.0s): TimeoutError('model stream hit stream_first_event_timeout (120s)')
+2026-12-16 18:05:43.874 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating trace
+2026-12-16 18:05:43.877 DEBUG   target-dvwa-80_e3e9 - openai.agents: Setting current trace: no-op
+2026-12-16 18:05:43.879 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 18:05:43.956 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 18:05:43.962 DEBUG   target-dvwa-80_e3e9 - openai.agents: Starting turn 1, current_agent=Root Agent
+2026-12-16 18:05:43.965 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 18:05:43.968 DEBUG   target-dvwa-80_e3e9 - openai.agents: No conversation_id available for request
+2026-12-16 18:05:43.975 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 18:05:43.979 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM
+2026-12-16 18:06:28.512 WARNING target-dvwa-80_e3e9 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/google/gemma-4-e4b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=120043 ttft_ms=- req_bytes=240310 res_bytes=- finish=- in=- out=- cached=- cost=- agent=2ad9321f attempt=1 error=stream_first_event_timeout: attempt cancelled before the reply was consumed: strix:stream_first_event_timeout
+2026-12-16 18:06:28.513 WARNING target-dvwa-80_e3e9 - strix.config.models: model stream hit stream_first_event_timeout (120s); abandoning the turn
+2026-12-16 18:06:28.516 DEBUG   target-dvwa-80_e3e9 - openai.agents: Retrying failed streamed model request in 16.0s (attempt 4/5).
+2026-12-16 18:06:45.762 DEBUG   target-dvwa-80_e3e9 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 18:06:45.768 DEBUG   target-dvwa-80_e3e9 - openai.agents: Calling LLM

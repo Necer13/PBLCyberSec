@@ -23,6 +23,11 @@ services:
     environment:
       - TARGET_NETWORK=dast-net
       - REPORTS_DIR=/reports
+      - STRIX_LLM=${STRIX_LLM:-openrouter/anthropic/claude-sonnet-4}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+      - LLM_API_BASE=${LLM_API_BASE:-}
+      - LMSTUDIO_API_BASE=${LMSTUDIO_API_BASE:-http://host.containers.internal:1234/v1}
+      - LMSTUDIO_MODEL=${LMSTUDIO_MODEL:-}
     restart: unless-stopped
 
   target-juice-shop:
@@ -191,4 +196,31 @@ services:
       dast.test_label: "Wapiti — skan black-box (SQLi, XSS, LFI, exec)"
       dast.test_cmd: '["wapiti","-u","{target_url}","-f","json","-o","{out_path}","--flush-session"]'
       dast.test_ext: "json"
+    restart: "no"
+
+  scanner-strix:
+    build: ./scanners/strix
+    container_name: scanner-strix
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["tail -f /dev/null"]
+    networks:
+      - dast-net
+    extra_hosts:
+      - "host.containers.internal:host-gateway"
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ${PODMAN_SOCK:-/run/user/1000/podman/podman.sock}:/var/run/docker.sock
+      - ./reports:/reports:z
+    security_opt:
+      - label=disable
+    environment:
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      - STRIX_DOCKER_NETWORK=dast-net
+      - STRIX_LLM=${STRIX_LLM:-openrouter/anthropic/claude-sonnet-4}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+      - LLM_API_BASE=${LLM_API_BASE:-}
+    labels:
+      dast.managed: "true"
+      dast.group: "strix"
+      dast.role: "scanner"
     restart: "no"

@@ -27,7 +27,7 @@ if ([string]::IsNullOrWhiteSpace($CrapiDir)) {
 $CrapiDockerDir = Join-Path $CrapiDir "deploy\docker"
 $SpecsDir = Join-Path $PanelDir "api-specs"
 $ReportsDir = Join-Path $PanelDir "reports"
-$BaseServices = @("panel", "scanner-nuclei", "scanner-nikto", "scanner-zap", "scanner-wapiti")
+$BaseServices = @("panel", "scanner-nuclei", "scanner-nikto", "scanner-zap", "scanner-wapiti", "scanner-strix")
 
 $CrapiContainers = @(
     "postgresdb",

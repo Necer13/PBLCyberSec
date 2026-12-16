@@ -20,6 +20,7 @@ Wszystkie kontenery pracują we wspólnej sieci `dast-net` i są zarządzane z j
 * **Nuclei** (`scanner-nuclei`) — skan szablonów (`cve,exposure,misconfig`) z eksportem katalogowym Markdown (`-me` -> `index.md` + podpliki `.md`).
 * **Nikto** (`scanner-nikto`) — skan serwera WWW z raportem `.html`.
 * **Wapiti** (`scanner-wapiti`) — skaner black-box w Pythonie z raportem `.json`.
+* **Strix AI** (`scanner-strix`) — autonomiczny agent pentestingowy oparty o LLM (`strix-agent`), domyślnie skonfigurowany pod OpenRouter.ai (Claude) z możliwością przełączenia w locie na lokalny serwer LM Studio.
 
 ---
 
@@ -121,6 +122,78 @@ Uwaga: Pierwsze pobranie obrazów oraz start mikroserwisów crAPI i kontenera ZA
 
 ---
 
-## 6. Zasady bezpieczeństwa
+## 6. Konfiguracja narzędzia AI (Strix — OpenRouter.ai i LM Studio)
+
+### Bezpieczna konfiguracja klucza API OpenRouter.ai (domyślna)
+Klucze API nie są przechowywane w repozytorium. Przed uruchomieniem środowiska utwórz lokalny plik `panel/.env` na podstawie szablonu:
+
+```powershell
+Copy-Item panel\.env.example panel\.env
+```
+
+Następnie otwórz `panel/.env` i wpisz swój klucz OpenRouter oraz wybrany model:
+
+```env
+STRIX_LLM=openrouter/anthropic/claude-sonnet-4
+LLM_API_KEY=sk-or-v1-TWOJ_KLUCZ_OPENROUTER
+```
+
+Plik `panel/.env` znajduje się w `.gitignore`, dzięki czemu nie zostanie przypadkowo wysłany na GitHuba. Po zapisaniu pliku uruchom (lub zrestartuj) panel przez `.\start.ps1` albo `./start.sh` — zmienna `LLM_API_KEY` zostanie automatycznie wczytana do kontenerów, a w zakładce `/tests` przy wyborze `scanner-strix` pojawi się status potwierdzający obecność klucza.
+
+### Przełączanie w trakcie działania na lokalne LM Studio
+W zakładce **Testy i raporty** (`/tests`) po wybraniu skanera `scanner-strix` pojawia się sekcja **Model LLM dla Strix AI**, w której w dowolnym momencie (bez restartu kontenerów) możesz przełączyć dostawcę na **LM Studio**. Po wyborze **LM Studio** panel automatycznie ignoruje klucz OpenRouter z `panel/.env` i używa lokalnego połączenia bez zużycia płatnych tokenów.
+
+LM Studio może działać zarówno na tym samym komputerze co kontenery, jak i na drugiej maszynie w sieci lokalnej (LAN).
+
+#### Konfiguracja krok po kroku
+1. **Załaduj model w LM Studio z dużym oknem kontekstowym** wspierający wywoływanie narzędzi (*Tool Calling*, np. `google/gemma-4-e4b` lub inny model obsługujący co najmniej 64k–128k tokenów):
+   * Sam prompt startowy Strixa wraz ze schematami narzędzi zajmuje ok. **58 000 tokenów**, dlatego modele o natywnym limicie 32k (np. `qwen/qwen2.5-coder-14b` z domyślnym limitem 32k w LM Studio) zakończą się błędem `exceed_context_size_error`.
+   * Przed załadowaniem modelu ustaw **Context Length** na co najmniej **`65536`** (zalecane **`98304`–`131072`** dla zapasu na kolejne tury agenta), **Max Concurrent Predictions (slots)** na **`1`** (aby nie mnożyć zużycia pamięci RAM na KV cache) oraz włącz **Flash Attention** (i opcjonalnie kwantyzację KV cache `Q8_0`).
+2. **Uruchom serwer API w zakładce Developer** (ikona `>_`):
+   * w **Server Settings** włącz opcję **Serve on Local Network**,
+   * pozostaw opcję **Require Authentication** wyłączoną,
+   * kliknij **Start Server** (domyślny port `1234`). Samo załadowanie modelu w czacie uruchamia jedynie wewnętrzny `llama-server` na losowym porcie (`127.0.0.1:xxxxx`), z którym Strix się nie połączy,
+   * sprawdź w zakładce **Developer** adres IP serwera w sieci lokalnej (np. `http://192.168.x.x:1234`) i zweryfikuj go w przeglądarce pod `/v1/models`.
+3. **Odblokuj port `1234` w Zaporze Windows** (na komputerze z LM Studio — wymagane, aby ruch z maszyny WSL2 Podmana lub innego hosta w LAN nie kończył się błędem `Connection timed out`):
+   ```powershell
+   # Uruchom w PowerShell jako Administrator:
+   New-NetFirewallRule -DisplayName "LM Studio API 1234" -Direction Inbound -Protocol TCP -LocalPort 1234 -Action Allow -Profile Any
+   ```
+4. **Sprawdź łączność z wnętrza kontenera `scanner-strix`:**
+   ```powershell
+   podman exec scanner-strix curl -s http://192.168.x.x:1234/v1/models
+   ```
+   Poprawna odpowiedź to JSON z listą załadowanych modeli (kod `200 OK`).
+5. **Ustaw połączenie w panelu `/tests` (lub w `panel/.env`):**
+   * **Dostawca:** `LM Studio`
+   * **Endpoint API:** `http://192.168.x.x:1234/v1` (zalecany adres IP w sieci lokalnej — w Podmanie na Windows/WSL2 adres `host.containers.internal` często kieruje do VM Linuxa zamiast do Windowsa i zwraca `Connection refused`).
+   * **Model:** dokładne `id` modelu z odpowiedzi `/v1/models` (np. `google/gemma-4-e4b`). Panel automatycznie dopisuje wymagany przez LiteLLM prefiks `openai/`, nawet jeśli nazwa modelu zawiera ukośnik `/`.
+
+Uwaga: Przy pierwszym uruchomieniu skanu Strix automatycznie pobierze z GHCR swój obraz sandboxowy (`ghcr.io/usestrix/strix-sandbox`) przez udostępniony socket Podmana — może to potrwać kilka minut. W razie przebudowania samego kontenera Strix lub panelu po zmianach użyj:
+
+```powershell
+podman compose -f panel\compose.yml up -d --build --force-recreate scanner-strix dast-manager
+```
+
+### Nadpisanie konfiguracji przy uruchamianiu z linii poleceń
+Jeśli chcesz uruchomić środowisko od razu z innymi zmiennymi (np. z innym kluczem lub darmowym modelem OpenRouter) bez edycji `panel/.env`, ustaw zmienne w powłoce przed startem:
+
+**PowerShell:**
+```powershell
+$env:STRIX_LLM = "openrouter/meta-llama/llama-3.3-70b-instruct:free"
+$env:LLM_API_KEY = "sk-or-v1-INNY_KLUCZ"
+.\start.ps1 -Target dvwa
+```
+
+**Bash / WSL:**
+```bash
+STRIX_LLM="openrouter/meta-llama/llama-3.3-70b-instruct:free" LLM_API_KEY="sk-or-v1-INNY_KLUCZ" ./start.sh up --target dvwa
+```
+
+Po każdym skanie Strix w katalogu `panel/reports/strix/<nazwa-skanu>/` zapisywany jest również plik `run-meta.md` zawierający użytego dostawcę, model, czas trwania oraz kod wyjścia (do zestawienia w raporcie porównawczym).
+
+---
+
+## 7. Zasady bezpieczeństwa
 
 Środowisko zawiera celowo podatne aplikacje i powinno być uruchamiane wyłącznie lokalnie (`127.0.0.1`). Nie należy wystawiać portów kontenerów do sieci zewnętrznej ani używać skanerów przeciwko obcym adresom bez zgody ich właścicieli.

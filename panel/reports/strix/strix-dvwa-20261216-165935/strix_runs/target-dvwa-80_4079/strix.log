@@ -1,0 +1,323 @@
+2026-12-16 16:59:53.240 INFO    target-dvwa-80_4079 - strix.core.runner: Starting Strix scan target-dvwa-80_4079 (image=ghcr.io/usestrix/strix-sandbox:1.4.2, max_turns=500, interactive=False, run_dir=/reports/strix/strix-dvwa-20261216-165935/strix_runs/target-dvwa-80_4079)
+2026-12-16 16:59:53.241 INFO    target-dvwa-80_4079 - strix.config.models: OpenAI API route for openai/qwen/qwen2.5-coder-14b: chat_completions
+2026-12-16 16:59:53.241 INFO    target-dvwa-80_4079 - strix.core.runner: LLM model resolved: openai/qwen/qwen2.5-coder-14b
+2026-12-16 16:59:53.245 INFO    target-dvwa-80_4079 - strix.core.runner: Bringing up sandbox session for scan target-dvwa-80_4079
+2026-12-16 16:59:53.245 DEBUG   target-dvwa-80_4079 - strix.runtime.backends: Selected sandbox backend: docker
+2026-12-16 16:59:53.246 INFO    target-dvwa-80_4079 - strix.runtime.session_manager: Creating sandbox session for scan target-dvwa-80_4079 (backend=docker, image=ghcr.io/usestrix/strix-sandbox:1.4.2)
+2026-12-16 16:59:53.341 DEBUG   target-dvwa-80_4079 - strix.runtime.docker_client: Creating sandbox container: image=ghcr.io/usestrix/strix-sandbox:1.4.2 caps=['NET_ADMIN', 'NET_RAW'] exposed_ports=[48080]
+2026-12-16 16:59:53.428 INFO    target-dvwa-80_4079 - strix.runtime.docker_client: Sandbox container created: id=a331c4d87279 image=ghcr.io/usestrix/strix-sandbox:1.4.2
+2026-12-16 16:59:54.071 DEBUG   target-dvwa-80_4079 - strix.runtime.session_manager: Caido host endpoint resolved: http://127.0.0.1:40585
+2026-12-16 16:59:54.072 INFO    target-dvwa-80_4079 - strix.runtime.session_manager: Sandbox session for scan target-dvwa-80_4079 ready and cached
+2026-12-16 16:59:54.073 INFO    target-dvwa-80_4079 - strix.core.runner: Sandbox ready for scan target-dvwa-80_4079
+2026-12-16 16:59:54.076 DEBUG   target-dvwa-80_4079 - strix.skills: Loaded skill: scan_modes/quick -> quick
+2026-12-16 16:59:54.080 DEBUG   target-dvwa-80_4079 - strix.skills: Loaded skill: tooling/agent_browser -> agent_browser
+2026-12-16 16:59:54.081 DEBUG   target-dvwa-80_4079 - strix.skills: Loaded skill: tooling/python -> python
+2026-12-16 16:59:54.084 DEBUG   target-dvwa-80_4079 - strix.skills: Loaded skill: analysis/counterevidence -> counterevidence
+2026-12-16 16:59:54.086 DEBUG   target-dvwa-80_4079 - strix.skills: Loaded skill: analysis/severity_calibration -> severity_calibration
+2026-12-16 16:59:54.088 DEBUG   target-dvwa-80_4079 - strix.skills: Loaded skill: coordination/root_agent -> root_agent
+2026-12-16 16:59:54.088 DEBUG   target-dvwa-80_4079 - strix.skills: load_skills: 6 skill(s) resolved
+2026-12-16 16:59:54.109 DEBUG   target-dvwa-80_4079 - strix.agents.prompt: render_system_prompt: scan_mode=quick root=True whitebox=False skills=6 prompt_len=106844
+2026-12-16 16:59:54.109 INFO    target-dvwa-80_4079 - strix.agents.factory: Built root agent 'Root Agent' (skills=0, tools=45, scan_mode=quick, whitebox=False)
+2026-12-16 16:59:54.110 INFO    target-dvwa-80_4079 - strix.core.agents: agent.register 3d995c6b (Root Agent) parent=-
+2026-12-16 16:59:54.175 INFO    target-dvwa-80_4079 - strix.runtime.caido_bootstrap: Bootstrapping Caido client (host=http://127.0.0.1:40585, container=http://127.0.0.1:48080)
+2026-12-16 16:59:54.310 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating trace
+2026-12-16 16:59:54.312 DEBUG   target-dvwa-80_4079 - openai.agents: Setting current trace: no-op
+2026-12-16 16:59:54.313 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 16:59:54.344 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 16:59:54.345 DEBUG   target-dvwa-80_4079 - openai.agents: Starting turn 1, current_agent=Root Agent
+2026-12-16 16:59:54.346 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 16:59:54.349 DEBUG   target-dvwa-80_4079 - openai.agents: No conversation_id available for request
+2026-12-16 16:59:54.353 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 16:59:54.355 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 16:59:55.085 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=735 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=0 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 16:59:55.087 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 2.0s (attempt 1/5).
+2026-12-16 16:59:57.092 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 16:59:57.094 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 16:59:57.259 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=169 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=0 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 16:59:57.261 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 4.0s (attempt 2/5).
+2026-12-16 17:00:01.267 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:00:01.269 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:00:01.445 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=180 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=0 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:00:01.446 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 8.0s (attempt 3/5).
+2026-12-16 17:00:09.450 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:00:09.452 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:00:09.634 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=185 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=0 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:00:09.635 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 16.0s (attempt 4/5).
+2026-12-16 17:00:15.237 WARNING target-dvwa-80_4079 - strix.runtime.session_manager: Caido bootstrap failed; sandbox traffic now uses a pass-through proxy
+2026-12-16 17:00:15.238 ERROR   target-dvwa-80_4079 - strix.runtime.caido_handle: Caido bootstrap failed
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/strix/runtime/session_manager.py", line 287, in _bootstrap_or_fall_back
+    return await bootstrap_caido(session, host_url=host_url, container_url=container_url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/strix/runtime/caido_bootstrap.py", line 105, in bootstrap_caido
+    await client.connect()
+  File "/usr/local/lib/python3.12/site-packages/caido_sdk_client/client.py", line 162, in connect
+    await self.ready(
+  File "/usr/local/lib/python3.12/site-packages/caido_sdk_client/client.py", line 217, in ready
+    raise InstanceNotReadyError(max_retries)
+caido_sdk_client.errors.health.InstanceNotReadyError: Instance not ready after 5 attempts
+2026-12-16 17:00:27.075 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:00:27.077 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:00:27.253 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=179 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=0 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:00:27.254 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 32.0s (attempt 5/5).
+2026-12-16 17:01:00.723 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:01:00.725 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:01:00.935 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=215 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=0 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:01:00.937 DEBUG   target-dvwa-80_4079 - openai.agents: Resetting current trace
+2026-12-16 17:01:00.938 WARNING target-dvwa-80_4079 - strix.core.execution: transient model/provider error for 3d995c6b; replaying turn (attempt 1/5, backoff 2.0s): APIError('Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}')
+2026-12-16 17:01:03.012 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating trace
+2026-12-16 17:01:03.013 DEBUG   target-dvwa-80_4079 - openai.agents: Setting current trace: no-op
+2026-12-16 17:01:03.014 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:01:03.040 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:01:03.041 DEBUG   target-dvwa-80_4079 - openai.agents: Starting turn 1, current_agent=Root Agent
+2026-12-16 17:01:03.042 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:01:03.043 DEBUG   target-dvwa-80_4079 - openai.agents: No conversation_id available for request
+2026-12-16 17:01:03.045 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:01:03.047 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:01:03.223 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=179 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=1 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:01:03.224 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 2.0s (attempt 1/5).
+2026-12-16 17:01:05.229 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:01:05.231 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:01:05.414 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=187 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=1 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:01:05.415 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 4.0s (attempt 2/5).
+2026-12-16 17:01:09.421 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:01:09.423 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:01:09.611 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=192 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=1 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:01:09.613 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 8.0s (attempt 3/5).
+2026-12-16 17:01:17.621 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:01:17.623 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:01:17.788 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=169 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=1 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:01:17.790 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 16.0s (attempt 4/5).
+2026-12-16 17:01:35.279 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:01:35.283 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:01:35.468 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=191 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=1 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:01:35.469 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 32.0s (attempt 5/5).
+2026-12-16 17:02:08.995 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:02:08.997 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:02:09.194 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=201 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=1 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:02:09.195 DEBUG   target-dvwa-80_4079 - openai.agents: Resetting current trace
+2026-12-16 17:02:09.196 WARNING target-dvwa-80_4079 - strix.core.execution: transient model/provider error for 3d995c6b; replaying turn (attempt 2/5, backoff 4.0s): APIError('Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}')
+2026-12-16 17:02:13.258 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating trace
+2026-12-16 17:02:13.260 DEBUG   target-dvwa-80_4079 - openai.agents: Setting current trace: no-op
+2026-12-16 17:02:13.260 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:02:13.315 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:02:13.315 DEBUG   target-dvwa-80_4079 - openai.agents: Starting turn 1, current_agent=Root Agent
+2026-12-16 17:02:13.315 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:02:13.317 DEBUG   target-dvwa-80_4079 - openai.agents: No conversation_id available for request
+2026-12-16 17:02:13.319 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:02:13.320 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:02:13.484 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=166 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=2 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:02:13.485 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 2.0s (attempt 1/5).
+2026-12-16 17:02:15.488 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:02:15.490 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:02:15.687 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=200 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=2 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:02:15.688 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 4.0s (attempt 2/5).
+2026-12-16 17:02:19.695 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:02:19.697 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:02:19.860 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=166 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=2 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:02:19.861 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 8.0s (attempt 3/5).
+2026-12-16 17:02:27.871 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:02:27.873 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:02:28.047 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=178 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=2 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:02:28.048 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 16.0s (attempt 4/5).
+2026-12-16 17:02:45.589 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:02:45.591 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:02:45.802 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=215 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=2 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:02:45.803 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 32.0s (attempt 5/5).
+2026-12-16 17:03:17.824 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:03:17.826 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:03:18.055 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=233 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=2 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:03:18.056 DEBUG   target-dvwa-80_4079 - openai.agents: Resetting current trace
+2026-12-16 17:03:18.057 WARNING target-dvwa-80_4079 - strix.core.execution: transient model/provider error for 3d995c6b; replaying turn (attempt 3/5, backoff 8.0s): APIError('Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}')
+2026-12-16 17:03:27.717 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating trace
+2026-12-16 17:03:27.719 DEBUG   target-dvwa-80_4079 - openai.agents: Setting current trace: no-op
+2026-12-16 17:03:27.719 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:03:27.746 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:03:27.747 DEBUG   target-dvwa-80_4079 - openai.agents: Starting turn 1, current_agent=Root Agent
+2026-12-16 17:03:27.747 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:03:27.749 DEBUG   target-dvwa-80_4079 - openai.agents: No conversation_id available for request
+2026-12-16 17:03:27.751 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:03:27.753 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:03:27.948 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=198 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=3 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:03:27.949 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 2.0s (attempt 1/5).
+2026-12-16 17:03:29.956 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:03:29.960 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:03:30.174 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=219 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=3 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:03:30.175 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 4.0s (attempt 2/5).
+2026-12-16 17:03:34.184 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:03:34.187 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:03:34.386 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=203 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=3 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:03:34.387 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 8.0s (attempt 3/5).
+2026-12-16 17:03:42.399 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:03:42.401 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:03:42.590 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=193 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=3 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:03:42.591 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 16.0s (attempt 4/5).
+2026-12-16 17:03:58.608 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:03:58.610 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:03:58.808 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=202 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=3 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:03:58.809 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 32.0s (attempt 5/5).
+2026-12-16 17:04:31.796 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:04:31.799 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:04:32.003 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=208 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=3 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:04:32.005 DEBUG   target-dvwa-80_4079 - openai.agents: Resetting current trace
+2026-12-16 17:04:32.006 WARNING target-dvwa-80_4079 - strix.core.execution: transient model/provider error for 3d995c6b; replaying turn (attempt 4/5, backoff 16.0s): APIError('Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}')
+2026-12-16 17:04:49.114 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating trace
+2026-12-16 17:04:49.115 DEBUG   target-dvwa-80_4079 - openai.agents: Setting current trace: no-op
+2026-12-16 17:04:49.115 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:04:49.140 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:04:49.141 DEBUG   target-dvwa-80_4079 - openai.agents: Starting turn 1, current_agent=Root Agent
+2026-12-16 17:04:49.142 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:04:49.143 DEBUG   target-dvwa-80_4079 - openai.agents: No conversation_id available for request
+2026-12-16 17:04:49.145 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:04:49.147 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:04:49.360 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=216 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=4 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:04:49.362 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 2.0s (attempt 1/5).
+2026-12-16 17:04:51.365 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:04:51.367 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:04:51.580 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=217 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=4 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:04:51.582 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 4.0s (attempt 2/5).
+2026-12-16 17:04:55.589 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:04:55.591 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:04:55.773 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=185 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=4 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:04:55.774 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 8.0s (attempt 3/5).
+2026-12-16 17:05:03.785 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:05:03.788 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:05:03.965 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=182 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=4 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:05:03.967 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 16.0s (attempt 4/5).
+2026-12-16 17:05:20.932 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:05:20.934 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:05:21.107 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=177 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=4 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:05:21.108 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 32.0s (attempt 5/5).
+2026-12-16 17:05:54.165 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:05:54.167 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:05:54.375 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=211 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=4 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:05:54.377 DEBUG   target-dvwa-80_4079 - openai.agents: Resetting current trace
+2026-12-16 17:05:54.378 WARNING target-dvwa-80_4079 - strix.core.execution: transient model/provider error for 3d995c6b; replaying turn (attempt 5/5, backoff 32.0s): APIError('Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}')
+2026-12-16 17:06:27.499 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating trace
+2026-12-16 17:06:27.501 DEBUG   target-dvwa-80_4079 - openai.agents: Setting current trace: no-op
+2026-12-16 17:06:27.501 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:06:27.524 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:06:27.524 DEBUG   target-dvwa-80_4079 - openai.agents: Starting turn 1, current_agent=Root Agent
+2026-12-16 17:06:27.525 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:06:27.526 DEBUG   target-dvwa-80_4079 - openai.agents: No conversation_id available for request
+2026-12-16 17:06:27.528 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:06:27.530 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:06:27.687 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=160 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=5 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:06:27.688 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 2.0s (attempt 1/5).
+2026-12-16 17:06:29.694 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:06:29.695 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:06:29.879 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=187 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=5 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:06:29.880 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 4.0s (attempt 2/5).
+2026-12-16 17:06:33.887 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:06:33.889 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:06:34.059 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=173 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=5 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:06:34.060 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 8.0s (attempt 3/5).
+2026-12-16 17:06:42.071 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:06:42.072 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:06:42.245 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=176 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=5 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:06:42.246 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 16.0s (attempt 4/5).
+2026-12-16 17:06:59.266 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:06:59.268 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:06:59.442 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=177 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=5 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:06:59.443 DEBUG   target-dvwa-80_4079 - openai.agents: Retrying failed streamed model request in 32.0s (attempt 5/5).
+2026-12-16 17:07:32.467 DEBUG   target-dvwa-80_4079 - openai.agents: Tracing is disabled. Not creating span
+2026-12-16 17:07:32.470 DEBUG   target-dvwa-80_4079 - openai.agents: Calling LLM
+2026-12-16 17:07:32.645 WARNING target-dvwa-80_4079 - strix.llm.request_log: llm_request route=openai provider=openai upstream=- upstream_error=- model=openai/qwen/qwen2.5-coder-14b host=192.168.56.1 outcome=error status=200 request_id=- response_id=- stream=1 duration_ms=180 ttft_ms=- req_bytes=243851 res_bytes=275 finish=- in=- out=- cached=- cost=- agent=3d995c6b attempt=5 error=APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:07:32.646 DEBUG   target-dvwa-80_4079 - openai.agents: Resetting current trace
+2026-12-16 17:07:32.730 ERROR   target-dvwa-80_4079 - strix.core.execution: agent run failed for 3d995c6b; marking failed
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/strix/core/execution.py", line 811, in _run_cycle
+    async for event in stream.stream_events():
+  File "/usr/local/lib/python3.12/site-packages/agents/result.py", line 931, in stream_events
+    raise self._stored_exception
+  File "/usr/local/lib/python3.12/site-packages/agents/result.py", line 1021, in _await_task_safely
+    await task
+  File "/usr/local/lib/python3.12/site-packages/agents/result.py", line 695, in _await_run_and_cleanup
+    result = await original_task
+             ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/agents/run_internal/run_loop.py", line 1226, in start_streaming
+    turn_result = await run_single_turn_streamed(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/agents/run_internal/run_loop.py", line 1712, in run_single_turn_streamed
+    async for event in model_run_context_stream(retry_stream, tool_use_tracker):
+  File "/usr/local/lib/python3.12/site-packages/agents/models/_run_context.py", line 31, in model_run_context_stream
+    async for item in stream:
+  File "/usr/local/lib/python3.12/site-packages/agents/run_internal/model_retry.py", line 560, in stream_response_with_retry
+    event = await stream.__anext__()
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/strix/config/models.py", line 377, in stream_response
+    async for event in _with_timeouts(
+  File "/usr/local/lib/python3.12/site-packages/strix/config/models.py", line 443, in _with_timeouts
+    event = await _next_event(iterator, *min(limits))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/strix/config/models.py", line 473, in _next_event
+    return await iterator.__anext__()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/strix/llm/request_log.py", line 1273, in stream_response
+    async for event in self._inner.stream_response(
+  File "/usr/local/lib/python3.12/site-packages/agents/models/openai_chatcompletions.py", line 422, in stream_response
+    async for chunk in ChatCmplStreamHandler.handle_stream(
+  File "/usr/local/lib/python3.12/site-packages/agents/models/chatcmpl_stream_handler.py", line 603, in handle_stream
+    async for chunk in stream:
+  File "/usr/local/lib/python3.12/site-packages/openai/_streaming.py", line 158, in __aiter__
+    async for item in self._iterator:
+  File "/usr/local/lib/python3.12/site-packages/openai/_streaming.py", line 205, in __stream__
+    raise APIError(
+openai.APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:07:32.744 INFO    target-dvwa-80_4079 - strix.core.agents: agent.status 3d995c6b=failed
+2026-12-16 17:07:32.753 ERROR   target-dvwa-80_4079 - strix.core.runner: Strix scan target-dvwa-80_4079 failed
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/strix/core/runner.py", line 695, in run_strix_scan
+    result = await run_agent_loop(
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/strix/core/execution.py", line 255, in run_agent_loop
+    return await _run_agent_loop(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/strix/core/execution.py", line 314, in _run_agent_loop
+    result = await _run_until_lifecycle(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/strix/core/execution.py", line 596, in _run_until_lifecycle
+    result = await _run_cycle(
+             ^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/strix/core/execution.py", line 811, in _run_cycle
+    async for event in stream.stream_events():
+  File "/usr/local/lib/python3.12/site-packages/agents/result.py", line 931, in stream_events
+    raise self._stored_exception
+  File "/usr/local/lib/python3.12/site-packages/agents/result.py", line 1021, in _await_task_safely
+    await task
+  File "/usr/local/lib/python3.12/site-packages/agents/result.py", line 695, in _await_run_and_cleanup
+    result = await original_task
+             ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/agents/run_internal/run_loop.py", line 1226, in start_streaming
+    turn_result = await run_single_turn_streamed(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/agents/run_internal/run_loop.py", line 1712, in run_single_turn_streamed
+    async for event in model_run_context_stream(retry_stream, tool_use_tracker):
+  File "/usr/local/lib/python3.12/site-packages/agents/models/_run_context.py", line 31, in model_run_context_stream
+    async for item in stream:
+  File "/usr/local/lib/python3.12/site-packages/agents/run_internal/model_retry.py", line 560, in stream_response_with_retry
+    event = await stream.__anext__()
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/strix/config/models.py", line 377, in stream_response
+    async for event in _with_timeouts(
+  File "/usr/local/lib/python3.12/site-packages/strix/config/models.py", line 443, in _with_timeouts
+    event = await _next_event(iterator, *min(limits))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/strix/config/models.py", line 473, in _next_event
+    return await iterator.__anext__()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/strix/llm/request_log.py", line 1273, in stream_response
+    async for event in self._inner.stream_response(
+  File "/usr/local/lib/python3.12/site-packages/agents/models/openai_chatcompletions.py", line 422, in stream_response
+    async for chunk in ChatCmplStreamHandler.handle_stream(
+  File "/usr/local/lib/python3.12/site-packages/agents/models/chatcmpl_stream_handler.py", line 603, in handle_stream
+    async for chunk in stream:
+  File "/usr/local/lib/python3.12/site-packages/openai/_streaming.py", line 158, in __aiter__
+    async for item in self._iterator:
+  File "/usr/local/lib/python3.12/site-packages/openai/_streaming.py", line 205, in __stream__
+    raise APIError(
+openai.APIError: Engine protocol predict request returned 400: {"error":{"code":400,"message":"request (57563 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":57563,"n_ctx":16384}}
+2026-12-16 17:07:32.757 INFO    target-dvwa-80_4079 - strix.core.agents: agent.status 3d995c6b=failed
+2026-12-16 17:07:32.779 INFO    target-dvwa-80_4079 - strix.core.runner: Tearing down sandbox session for scan target-dvwa-80_4079
+2026-12-16 17:07:33.388 INFO    target-dvwa-80_4079 - strix.runtime.session_manager: Cleaned up sandbox session for scan target-dvwa-80_4079
+2026-12-16 17:07:33.390 INFO    target-dvwa-80_4079 - strix.core.runner: Strix scan target-dvwa-80_4079 done

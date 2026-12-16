@@ -67,7 +67,7 @@ CRAPI_DIR="${POSITIONAL[0]:-${CRAPI_DIR:-$ROOT_DIR/crAPI-main}}"
 CRAPI_DOCKER_DIR="$CRAPI_DIR/deploy/docker"
 SPECS_DIR="$PANEL_DIR/api-specs"
 REPORTS_DIR="$PANEL_DIR/reports"
-BASE_SERVICES=(panel scanner-nuclei scanner-nikto scanner-zap scanner-wapiti)
+BASE_SERVICES=(panel scanner-nuclei scanner-nikto scanner-zap scanner-wapiti scanner-strix)
 
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 
