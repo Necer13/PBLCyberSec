@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-18 15:17:38 UTC",
+  "run_id": "target-dvwa-80_3e26",
+  "run_name": "target-dvwa-80_3e26",
+  "scope": {
+    "targets": [
+      {
+        "type": "web_application",
+        "details": {
+          "target_url": "http://target-dvwa:80"
+        },
+        "original": "http://target-dvwa:80"
+      }
+    ],
+    "scan_mode": "quick",
+    "scope_mode": "auto",
+    "diff_scope": {
+      "active": false,
+      "mode": "auto"
+    },
+    "instruction": ""
+  },
+  "summary": {
+    "surfaces_reviewed": 0,
+    "outcomes": {},
+    "findings_filed": 0,
+    "gaps": 1
+  },
+  "machine_observed": {
+    "agents": [
+      {
+        "agent_id": "ede02205",
+        "agent_name": "Reconnaissance & Mapping",
+        "status": "completed",
+        "skills": [
+          "tooling/agent_browser",
+          "tooling/httpx",
+          "tooling/katana",
+          "reconnaissance/asset_discovery"
+        ],
+        "task": "Map the DVWA application at http://target-dvwa:80. Perform complete reconnaissance: crawl all pages, enumerate parameters, identify entry points, test authentication, and document the application structure, technologies, and attack surface. Use httpx, gospider/katana, and agent-browser for navigation. Output a comprehensive sitemap and technology inventory. Do NOT perform vulnerability testing yet — only discovery and mapping.",
+        "is_root": false
+      },
+      {
+        "agent_id": "459083c3",
+        "agent_name": "Root Agent",
+        "status": "completed",
+        "skills": [],
+        "task": "\n\nURLs: - http://target-dvwa:80",
+        "is_root": true
+      }
+    ],
+    "skills_exercised": [
+      "agent_browser",
+      "asset_discovery",
+      "httpx",
+      "katana"
+    ],
+    "findings_filed": 0,
+    "source": "runtime"
+  },
+  "completeness": {
+    "complete": true,
+    "scan_status": "completed",
+    "exit_reason": "finished_by_tool",
+    "caveats": []
+  },
+  "entries": [],
+  "gaps": [
+    {
+      "kind": "agent_recorded_no_coverage",
+      "agent_name": "Reconnaissance & Mapping",
+      "detail": "Reconnaissance & Mapping ran (status: completed) without recording any coverage. Whatever it examined is absent from this record."
+    }
+  ]
+}

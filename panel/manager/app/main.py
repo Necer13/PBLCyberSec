@@ -446,6 +446,11 @@ def get_running_test_options():
         "active_scans": _get_active_scans_snapshot(),
         "llm_defaults": {
             "openrouter_key_configured": bool(os.getenv("LLM_API_KEY", "").strip()),
+            "api_key_provider": (
+                "anthropic"
+                if os.getenv("LLM_API_KEY", "").strip().startswith("sk-ant-")
+                else "openrouter"
+            ),
             "default_openrouter_model": os.getenv("STRIX_LLM", "openrouter/anthropic/claude-sonnet-4"),
             "default_lmstudio_base": os.getenv("LMSTUDIO_API_BASE", "http://host.containers.internal:1234/v1"),
             "default_lmstudio_model": os.getenv("LMSTUDIO_MODEL", ""),
@@ -535,15 +540,36 @@ def run_test(req: RunTestRequest):
                     status_code=400,
                     detail="Brak klucza LLM_API_KEY w panel/.env (skopiuj panel/.env.example jako panel/.env) lub przełącz dostawcę na LM Studio.",
                 )
-            model = (req.llm_model or os.getenv("STRIX_LLM", "openrouter/anthropic/claude-sonnet-4")).strip()
-            if not model.startswith("openrouter/") and "/" in model:
-                model = f"openrouter/{model}"
-            exec_env["STRIX_LLM"] = model
-            exec_env["LLM_API_KEY"] = api_key
-            api_base = (req.llm_api_base or os.getenv("LLM_API_BASE", "")).strip()
-            if api_base:
+            api_base = os.getenv("LLM_API_BASE", "").strip()
+            if api_key.startswith("sk-ant-"):
+                model = (req.llm_model or os.getenv("STRIX_LLM", "anthropic/claude-sonnet-4")).strip()
+                if model.startswith("openrouter/anthropic/"):
+                    model = model.removeprefix("openrouter/")
+                elif model.startswith("openrouter/"):
+                    model = "anthropic/" + model.removeprefix("openrouter/")
+                elif not model.startswith("anthropic/"):
+                    model = f"anthropic/{model}"
+                exec_env["STRIX_LLM"] = model
+                exec_env["LLM_API_KEY"] = api_key
+                exec_env["ANTHROPIC_API_KEY"] = api_key
                 exec_env["LLM_API_BASE"] = api_base
-            strix_run_info = {"provider": "OpenRouter.ai", "model": model, "api_base": api_base or "https://openrouter.ai/api/v1"}
+                strix_run_info = {
+                    "provider": "Anthropic API (bezpośrednio)",
+                    "model": model,
+                    "api_base": api_base or "https://api.anthropic.com",
+                }
+            else:
+                model = (req.llm_model or os.getenv("STRIX_LLM", "openrouter/anthropic/claude-sonnet-4")).strip()
+                if not model.startswith("openrouter/") and "/" in model:
+                    model = f"openrouter/{model}"
+                exec_env["STRIX_LLM"] = model
+                exec_env["LLM_API_KEY"] = api_key
+                exec_env["LLM_API_BASE"] = api_base
+                strix_run_info = {
+                    "provider": "OpenRouter.ai",
+                    "model": model,
+                    "api_base": api_base or "https://openrouter.ai/api/v1",
+                }
 
     if auth_pair:
         hdr_name, hdr_val = auth_pair

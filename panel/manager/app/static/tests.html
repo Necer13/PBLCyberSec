@@ -146,25 +146,25 @@
             </div>
 
             <div>
-              <label for="llm-provider-select" class="block text-[11px] text-slate-400 mb-1">Dostawca API</label>
+              <label for="llm-provider-select" class="block text-[11px] text-slate-400 mb-1">Tryb połączenia AI</label>
               <select id="llm-provider-select"
                 class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-purple-500">
-                <option value="openrouter">OpenRouter.ai (klucz z panel/.env)</option>
-                <option value="lmstudio">LM Studio (lokalny serwer OpenAI-compatible)</option>
+                <option value="openrouter">Zewnętrzne API — Anthropic / OpenRouter (klucz z panel/.env)</option>
+                <option value="lmstudio">Lokalne / własne AI — LM Studio / llama-server (LAN)</option>
               </select>
             </div>
 
             <div>
               <label for="llm-model-input" class="block text-[11px] text-slate-400 mb-1">Model</label>
               <input id="llm-model-input" type="text"
-                placeholder="np. openrouter/anthropic/claude-sonnet-4"
+                placeholder="np. anthropic/claude-sonnet-4-20250514"
                 class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-purple-500" />
             </div>
 
             <div id="lmstudio-base-wrap" class="hidden">
-              <label for="llm-base-input" class="block text-[11px] text-slate-400 mb-1">Adres serwera LM Studio</label>
+              <label for="llm-base-input" class="block text-[11px] text-slate-400 mb-1">Adres serwera lokalnego / własnego (OpenAI-compatible)</label>
               <input id="llm-base-input" type="text"
-                placeholder="http://host.containers.internal:1234/v1"
+                placeholder="http://192.168.x.x:1234/v1"
                 class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-purple-500" />
             </div>
           </div>
@@ -446,7 +446,8 @@
 
       const badge = document.getElementById('openrouter-key-badge');
       if (llmDefaults.openrouter_key_configured) {
-        badge.textContent = 'Klucz OpenRouter: OK (panel/.env)';
+        const provLabel = llmDefaults.api_key_provider === 'anthropic' ? 'Anthropic' : 'OpenRouter';
+        badge.textContent = `Klucz ${provLabel}: OK (panel/.env)`;
         badge.className = 'px-2 py-0.5 rounded text-[10px] border bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
       } else {
         badge.textContent = 'Brak klucza w panel/.env';
@@ -471,16 +472,20 @@
       const provider = providerSel.value;
       if (provider === 'lmstudio') {
         baseWrap.classList.remove('hidden');
-        modelInput.placeholder = 'np. qwen2.5-14b-instruct';
+        modelInput.placeholder = 'np. google/gemma-4-e4b';
         try {
           modelInput.value = localStorage.getItem('dast_strix_lm_model') || llmDefaults.default_lmstudio_model || '';
-          baseInput.value = localStorage.getItem('dast_strix_lm_base') || llmDefaults.default_lmstudio_base || 'http://host.containers.internal:1234/v1';
+          baseInput.value = localStorage.getItem('dast_strix_lm_base') || llmDefaults.default_lmstudio_base || 'http://192.168.x.x:1234/v1';
         } catch (_) {}
       } else {
         baseWrap.classList.add('hidden');
-        modelInput.placeholder = 'np. openrouter/anthropic/claude-sonnet-4';
+        const isAnthropic = llmDefaults.api_key_provider === 'anthropic';
+        const fallbackModel = isAnthropic
+          ? 'anthropic/claude-sonnet-4-20250514'
+          : 'openrouter/anthropic/claude-sonnet-4';
+        modelInput.placeholder = `np. ${fallbackModel}`;
         try {
-          modelInput.value = localStorage.getItem('dast_strix_or_model') || llmDefaults.default_openrouter_model || 'openrouter/anthropic/claude-sonnet-4';
+          modelInput.value = localStorage.getItem('dast_strix_or_model') || llmDefaults.default_openrouter_model || fallbackModel;
         } catch (_) {}
       }
     }
@@ -1017,9 +1022,12 @@
           auth_header: document.getElementById('auth-header-input').value.trim() || null
         };
         if (selectedScanner && selectedScanner.group === 'strix') {
-          payload.llm_provider = document.getElementById('llm-provider-select').value;
+          const prov = document.getElementById('llm-provider-select').value;
+          payload.llm_provider = prov;
           payload.llm_model = document.getElementById('llm-model-input').value.trim() || null;
-          payload.llm_api_base = document.getElementById('llm-base-input').value.trim() || null;
+          payload.llm_api_base = prov === 'lmstudio'
+            ? (document.getElementById('llm-base-input').value.trim() || null)
+            : null;
         }
         const runPromise = fetch('/tests/run', {
           method: 'POST',
