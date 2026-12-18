@@ -215,6 +215,7 @@ services:
       - label=disable
     environment:
       - DOCKER_HOST=unix:///var/run/docker.sock
+      - STRIX_DOCKER_SANDBOX_NETWORK=dast-net
       - STRIX_DOCKER_NETWORK=dast-net
       - STRIX_LLM=${STRIX_LLM:-openrouter/anthropic/claude-sonnet-4}
       - LLM_API_KEY=${LLM_API_KEY:-}
